@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - M.R.H Online Registration Authority</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --bg: #f1f5f9;
+            --white: #ffffff;
+            --border: #cbd5e1;
+            --success: #16a34a;
+            --warning: #b45309;
+            --error: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: #1e293b; }
+
+        .header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 22px 20px; text-align: center; position: relative; }
+        .header h1 { font-size: 1.5rem; }
+        .header p { font-size: 1rem; opacity: 0.9; margin-top: 4px; }
+        .logout-btn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: var(--error); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; display: none; }
+
+        /* Login Box */
+        .login-box { max-width: 430px; margin: 50px auto; background: var(--white); padding: 32px 28px; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1); border: 1px solid #e2e8f0; }
+        .login-badge { width: 54px; height: 54px; border-radius: 12px; background: #eff6ff; color: var(--primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+        .login-box h2 { text-align: center; color: var(--primary); margin-bottom: 6px; font-size: 1.4rem; }
+        .login-sub { text-align: center; font-size: 0.86rem; color: #64748b; margin-bottom: 22px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+
+        /* Input with Left & Right SVG Icons */
+        .input-icon-wrap { position: relative; display: flex; align-items: center; }
+        .left-svg { position: absolute; left: 12px; color: #64748b; pointer-events: none; display: flex; align-items: center; transition: color 0.2s; }
+        .input-icon-wrap input { width: 100%; padding: 11px 42px 11px 40px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; background: #f8fafc; }
+        .input-icon-wrap input.no-right-icon { padding-right: 12px; }
+        .input-icon-wrap input:focus { background: #ffffff; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+        .input-icon-wrap:focus-within .left-svg { color: var(--primary); }
+
+        .toggle-eye-btn { position: absolute; right: 10px; background: none; border: none; color: #64748b; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px; border-radius: 6px; transition: color 0.2s, background 0.2s; }
+        .toggle-eye-btn:hover { color: var(--primary); background: #eff6ff; }
+
+        .form-group input:not(.input-icon-wrap input), .form-group select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; }
+
+        .error-msg { background: #fee2e2; color: var(--error); border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 16px; display: none; }
+
+        .btn { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 12px 18px; }
+        .btn-primary:hover { filter: brightness(0.95); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: #d97706; color: white; }
+        .btn-info { background: #0284c7; color: white; }
+
+        /* Dashboard Content */
+        .container { max-width: 1050px; margin: 25px auto; padding: 0 15px; display: none; }
+
+        .stats-banner { background: var(--white); padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; border-left: 5px solid var(--primary); }
+        .stat-number { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+
+        .action-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+
+        .info-panel { background: var(--white); border-radius: 10px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .info-panel h3 { color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .status-pill { padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; }
+        .pill-pending { background: #fef3c7; color: var(--warning); }
+        .pill-active { background: #dcfce7; color: var(--success); }
+
+        .details-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .detail-item { background: #f8fafc; padding: 12px 15px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        .detail-item span { display: block; font-size: 0.8rem; color: #64748b; font-weight: 600; }
+        .detail-item strong { font-size: 0.98rem; color: #0f172a; margin-top: 3px; display: block; word-break: break-word; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; justify-content: center; align-items: center; padding: 15px; overflow-y: auto; }
+        .modal-content { background: white; border-radius: 10px; width: 100%; max-width: 650px; padding: 25px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .edit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+        /* Pending Notice Box */
+        .notice-box { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 20px; border-radius: 8px; line-height: 1.6; font-size: 0.98rem; }
+
+        /* A4 Card Styling */
+        .card-modal-content { max-width: 850px; background: #e2e8f0; }
+        #printableCard {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            margin: 0 auto;
+            padding: 18mm;
+            border: 2px solid #1e3a8a;
+            color: #0f172a;
+        }
+        .card-border-inner { border: 1px solid #93c5fd; padding: 20px; height: 100%; }
+        .card-header { text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 15px; margin-bottom: 20px; }
+        .card-header h2 { color: #1e3a8a; font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
+        .card-header p { font-size: 14px; font-weight: 600; color: #475569; margin-top: 4px; }
+        .card-badge { display: inline-block; background: #1e3a8a; color: white; padding: 5px 18px; border-radius: 4px; font-weight: bold; margin-top: 10px; font-size: 14px; }
+        .card-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 10px 15px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 20px; font-weight: 700; font-size: 14px; }
+        .card-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .card-table td { padding: 9px 12px; border: 1px solid #cbd5e1; font-size: 13.5px; }
+        .card-table td.lbl { font-weight: 700; background: #f1f5f9; width: 32%; }
+        .card-footer { margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; }
+        .sig-box { text-align: center; border-top: 1px solid #0f172a; padding-top: 5px; width: 180px; font-weight: 700; }
+
+        @media (max-width: 768px) {
+            .details-grid, .edit-grid { grid-template-columns: 1fr; }
+            .logout-btn { position: static; transform: none; margin-top: 10px; }
+            #printableCard { width: 100%; min-height: auto; padding: 10px; }
+            .login-box { margin: 30px 15px; padding: 24px 18px; }
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printableCard, #printableCard * { visibility: visible; }
+            #printableCard { position: fixed; left: 0; top: 0; width: 210mm; height: 297mm; margin: 0; border: 2px solid #1e3a8a; }
+            @page { size: A4 portrait; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>M.R.H Online Registration Authority</h1>
+    <p>Student Dashboard</p>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+</div>
+
+<!-- Student Login Form -->
+<div class="login-box" id="loginSection">
+    <div class="login-badge">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+        </svg>
+    </div>
+    <h2>Student Login</h2>
+    <p class="login-sub">Log in with the email &amp; password used during registration</p>
+    <div class="error-msg" id="loginError"></div>
+    <form id="studentLoginForm">
+        <div class="form-group">
+            <label for="stuEmail">Student Email Address</label>
+            <div class="input-icon-wrap">
+                <span class="left-svg" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                </span>
+                <input type="email" id="stuEmail" class="no-right-icon" placeholder="student@example.com" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="stuPassword">Password</label>
+            <div class="input-icon-wrap">
+                <span class="left-svg" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </span>
+                <input type="password" id="stuPassword" placeholder="Enter your password" required>
+                <button type="button" class="toggle-eye-btn" id="toggleLoginPass" aria-label="Show or hide password" title="Show / Hide Password">
+                    <svg id="eyeIconOpen" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg id="eyeIconClosed" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                <polyline points="10 17 15 12 10 7"/>
+                <line x1="15" y1="12" x2="3" y2="12"/>
+            </svg>
+            <span>Login to Dashboard</span>
+        </button>
+    </form>
+</div>
+
+<!-- Student Dashboard -->
+<div class="container" id="dashboardSection">
+    <div class="stats-banner">
+        <div>
+            <p style="font-size:0.9rem; color:#64748b; font-weight:600;">Total Registered Students</p>
+            <div class="stat-number" id="totalRegisteredCount">0</div>
+        </div>
+        <div style="text-align: right;">
+            <p style="font-size:0.9rem; color:#64748b; font-weight:600;">Your Registration No</p>
+            <div class="stat-number" style="font-size:1.4rem;" id="headerRegNo">.......</div>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button class="btn btn-primary" id="viewCardBtn">View Registration Card</button>
+        <a href="https://mrhonlineauthority.github.io/payment/payverification.html" target="_blank" class="btn btn-warning">Payment Verification</a>
+        <button class="btn btn-info" id="editProfileBtn" style="display:none;">Edit Information</button>
+    </div>
+
+    <div class="info-panel">
+        <h3>
+            <span>Your Registration Details</span>
+            <span class="status-pill" id="cardStatusBadge">Pending</span>
+        </h3>
+        <div class="details-grid" id="studentDetailsGrid"></div>
+    </div>
+</div>
+
+<!-- Pending Warning Modal -->
+<div class="modal" id="pendingModal">
+    <div class="modal-content" style="max-width: 550px;">
+        <div class="modal-header">
+            <h3 style="color:#b45309;">Card Activation Required</h3>
+            <button class="close-modal" onclick="closeModal('pendingModal')">&times;</button>
+        </div>
+        <div class="notice-box">
+            Dear student, your registration card has not yet been activated. Once it is activated, you will be able to view your registration number and card. To proceed, please visit our payment portal, enter the required information, and select "Student Registration"—the applicable amount will then appear automatically. After you complete the payment via mobile banking, your card will be activated within 24 hours. Should you require further information, please contact our helpline. Thank you.
+        </div>
+        <div style="margin-top:18px; text-align:right;">
+            <a href="https://mrhonlineauthority.github.io/payment/payverification.html" target="_blank" class="btn btn-warning">Go to Payment Verification</a>
+        </div>
+    </div>
+</div>
+
+<!-- Student Edit Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Update Your Information</h3>
+            <button class="close-modal" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        <form id="studentUpdateForm">
+            <div class="edit-grid">
+                <div class="form-group"><label>Registration No (Locked)</label><input type="text" id="upRegNo" disabled></div>
+                <div class="form-group"><label>Email (Locked)</label><input type="text" id="upEmail" disabled></div>
+                <div class="form-group"><label>Full Name</label><input type="text" id="upFullName" required></div>
+                <div class="form-group"><label>Father's Name</label><input type="text" id="upFather" required></div>
+                <div class="form-group"><label>Mother's Name</label><input type="text" id="upMother" required></div>
+                <div class="form-group"><label>Sex</label><select id="upSex"><option>Male</option><option>Female</option><option>Others</option></select></div>
+                <div class="form-group"><label>Blood Group</label><select id="upBlood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+                <div class="form-group"><label>Religion</label><select id="upReligion"><option>Islam</option><option>Hindu</option><option>Christian</option><option>Buddhist</option><option>Others</option></select></div>
+                <div class="form-group"><label>Date of Birth</label><input type="date" id="upDob" required></div>
+                <div class="form-group"><label>Mobile No</label><input type="text" id="upMobile"></div>
+                <div class="form-group"><label>Country</label><input type="text" id="upCountry" required></div>
+                <div class="form-group"><label>Division</label><input type="text" id="upDivision" required></div>
+                <div class="form-group"><label>District</label><input type="text" id="upDistrict" required></div>
+                <div class="form-group"><label>Upazila</label><input type="text" id="upUpazila" required></div>
+                <div class="form-group"><label>Postcode</label><input type="text" id="upPostcode" required></div>
+                <div class="form-group"><label>Location Link</label><input type="url" id="upLocation" required></div>
+                <div class="form-group"><label>School Name</label><input type="text" id="upSchool" required></div>
+                <div class="form-group"><label>EIIN No</label><input type="text" id="upEiin" required></div>
+                <div class="form-group"><label>Education Board</label><input type="text" id="upBoard"></div>
+                <div class="form-group"><label>Class</label><input type="text" id="upClass" required></div>
+                <div class="form-group"><label>Branch</label><input type="text" id="upBranch" required></div>
+                <div class="form-group"><label>Roll No</label><input type="text" id="upRoll" required></div>
+                <div class="form-group"><label>Date Of Registration</label><input type="date" id="upDateReg" required></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:15px;">Save Updates</button>
+        </form>
+    </div>
+</div>
+
+<!-- Registration Card Modal -->
+<div class="modal" id="cardModal">
+    <div class="modal-content card-modal-content">
+        <div class="modal-header" style="background:white; padding:12px 20px; border-radius:8px; margin-bottom:15px;">
+            <h3>Your Official Registration Card</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-success" id="downloadJpgBtn">Download JPG</button>
+                <button class="btn btn-primary" onclick="window.print()">Print A4 Page</button>
+                <button class="close-modal" onclick="closeModal('cardModal')">&times;</button>
+            </div>
+        </div>
+
+        <div id="printableCard">
+            <div class="card-border-inner">
+                <div class="card-header">
+                    <h2>M.R.H Online Registration Authority</h2>
+                    <p>Official Student Registration Certificate &amp; Identity Card</p>
+                    <div class="card-badge">STUDENT REGISTRATION CARD</div>
+                </div>
+
+                <div class="card-meta">
+                    <span>Serial No: <span id="cSerial"></span></span>
+                    <span>Registration No: <span id="cRegNo"></span></span>
+                    <span>M.R.H ID: <span id="cMrhId"></span></span>
+                </div>
+
+                <table class="card-table" id="cardDetailsTable"></table>
+
+                <div class="card-footer">
+                    <div>
+                        <p><strong>Verification Status:</strong> <span id="cStatus"></span></p>
+                        <p>Generated by M.R.H Online Registration Authority</p>
+                    </div>
+                    <div class="sig-box">
+                        Authorized Signature<br>
+                        <small style="font-weight:normal;">M.R.H Online Registration Authority</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle Password Visibility with Eye SVG Icons
+    document.getElementById('toggleLoginPass').addEventListener('click', () => {
+        const passInput = document.getElementById('stuPassword');
+        const eyeOpen = document.getElementById('eyeIconOpen');
+        const eyeClosed = document.getElementById('eyeIconClosed');
+        const isHidden = passInput.type === 'password';
+
+        passInput.type = isHidden ? 'text' : 'password';
+        eyeOpen.style.display = isHidden ? 'none' : 'block';
+        eyeClosed.style.display = isHidden ? 'block' : 'none';
+    });
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDML_5f7ACdq0AUDN7Kc2VZmz_2p05jBNU",
+        authDomain: "mrh-studeninfo.firebaseapp.com",
+        databaseURL: "https://mrh-studeninfo-default-rtdb.firebaseio.com",
+        projectId: "mrh-studeninfo",
+        storageBucket: "mrh-studeninfo.firebasestorage.app",
+        messagingSenderId: "698135384881",
+        appId: "1:698135384881:web:a30b0bafe87e6da947d610"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+
+    const ADMIN_EMAIL = "mdriadhassan5050@gmail.com";
+    let currentStudent = null;
+    let unsubFirestore = null;
+    let unsubRtdbStats = null;
+
+    window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+    function showLoginError(msg) {
+        const el = document.getElementById('loginError');
+        el.textContent = msg;
+        el.style.display = 'block';
+    }
+
+    function clearListeners() {
+        if (unsubFirestore) { unsubFirestore(); unsubFirestore = null; }
+        if (unsubRtdbStats) { unsubRtdbStats(); unsubRtdbStats = null; }
+        currentStudent = null;
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+        clearListeners();
+
+        if (!user) {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'none';
+            return;
+        }
+
+        if (user.email && user.email.toLowerCase() === ADMIN_EMAIL) {
+            await signOut(auth);
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'none';
+            showLoginError("This is an Admin account. Please log in with the student's registration email and password.");
+            return;
+        }
+
+        document.getElementById('loginError').style.display = 'none';
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('dashboardSection').style.display = 'block';
+        document.getElementById('logoutBtn').style.display = 'inline-block';
+        listenToStudentData(user.uid);
+    });
+
+    document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        document.getElementById('loginError').style.display = 'none';
+        const email = document.getElementById('stuEmail').value.trim();
+        const pass = document.getElementById('stuPassword').value;
+
+        if (email.toLowerCase() === ADMIN_EMAIL) {
+            return showLoginError("Admin email cannot be used here. Enter the student's registered email and password.");
+        }
+
+        try {
+            await signInWithEmailAndPassword(auth, email, pass);
+        } catch (err) {
+            showLoginError("Login Error: " + err.message);
+        }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        clearListeners();
+        await signOut(auth);
+    });
+
+    function listenToStudentData(uid) {
+        unsubRtdbStats = onValue(ref(rtdb, 'stats/totalStudents'), (snap) => {
+            document.getElementById('totalRegisteredCount').textContent = snap.exists() ? snap.val() : "0";
+        });
+
+        unsubFirestore = onSnapshot(doc(db, "students", uid), (docSnap) => {
+            if (!docSnap.exists()) {
+                document.getElementById('studentDetailsGrid').innerHTML =
+                    `<div class="detail-item"><span>Notice</span><strong>No student registration record found for this account.</strong></div>`;
+                return;
+            }
+            currentStudent = { uid: uid, ...docSnap.data() };
+            renderDashboard(currentStudent);
+        }, (err) => {
+            document.getElementById('studentDetailsGrid').innerHTML =
+                `<div class="detail-item"><span>Error</span><strong>${err.message}</strong></div>`;
+        });
+    }
+
+    function renderDashboard(s) {
+        const status = (s.cardStatus || "Pending").trim();
+        const isActive = status.toLowerCase() === "active";
+        const regStr = String(s.registrationNo || "");
+        const maskedReg = "......." + regStr.slice(-3);
+        const displayReg = isActive ? regStr : maskedReg;
+
+        document.getElementById('headerRegNo').textContent = displayReg || ".......";
+
+        const badge = document.getElementById('cardStatusBadge');
+        badge.textContent = status;
+        badge.className = 'status-pill ' + (isActive ? 'pill-active' : 'pill-pending');
+
+        document.getElementById('editProfileBtn').style.display = isActive ? 'none' : 'inline-flex';
+
+        const fields = [
+            ["Serial Number", s.serialNo ?? "N/A"],
+            ["Registration Number", displayReg || "N/A"],
+            ["M.R.H ID No", s.mrhId || "N/A"],
+            ["Full Name", s.fullName || "N/A"],
+            ["Father's Name", s.fatherName || "N/A"],
+            ["Mother's Name", s.motherName || "N/A"],
+            ["Sex", s.sex || "N/A"],
+            ["Blood Group", s.bloodGroup || "N/A"],
+            ["Religion", s.religion || "N/A"],
+            ["Date of Birth", s.dob || "N/A"],
+            ["Mobile No", s.mobileNo || "N/A"],
+            ["Email", s.email || "N/A"],
+            ["Country", s.country || "N/A"],
+            ["Division", s.division || "N/A"],
+            ["District", s.district || "N/A"],
+            ["Upazila", s.upazila || "N/A"],
+            ["Postcode", s.postcode || "N/A"],
+            ["Current Location", s.locationLink ? `<a href="${s.locationLink}" target="_blank">View on Map</a>` : "N/A"],
+            ["Renewal Date", s.renewalDate || "N/A"],
+            ["Expiry Date", s.expiryDate || "N/A"],
+            ["School Name", s.schoolName || "N/A"],
+            ["EIIN No", s.eiinNo || "N/A"],
+            ["Education Board", s.eduBoard || "N/A"],
+            ["Class", s.studentClass || "N/A"],
+            ["Branch", s.branch || "N/A"],
+            ["Roll No", s.rollNo || "N/A"],
+            ["Date of Registration", s.dateOfReg || "N/A"]
+        ];
+
+        document.getElementById('studentDetailsGrid').innerHTML = fields.map(f => `
+            <div class="detail-item">
+                <span>${f[0]}</span>
+                <strong>${f[1]}</strong>
+            </div>
+        `).join('');
+    }
+
+    document.getElementById('viewCardBtn').addEventListener('click', () => {
+        if (!currentStudent) return;
+        const isActive = (currentStudent.cardStatus || "").trim().toLowerCase() === "active";
+        if (!isActive) {
+            document.getElementById('pendingModal').style.display = 'flex';
+            return;
+        }
+
+        const s = currentStudent;
+        document.getElementById('cSerial').textContent = s.serialNo ?? "N/A";
+        document.getElementById('cRegNo').textContent = s.registrationNo || "N/A";
+        document.getElementById('cMrhId').textContent = s.mrhId || "N/A";
+        document.getElementById('cStatus').textContent = s.cardStatus || "Active";
+
+        const rows = [
+            ["Student Full Name", s.fullName || "N/A"],
+            ["Father's Name", s.fatherName || "N/A"],
+            ["Mother's Name", s.motherName || "N/A"],
+            ["Date of Birth & Sex", `${s.dob || "N/A"} | ${s.sex || "N/A"}`],
+            ["Blood Group & Religion", `${s.bloodGroup || "N/A"} | ${s.religion || "N/A"}`],
+            ["Mobile No & Email", `${s.mobileNo || "N/A"} | ${s.email || "N/A"}`],
+            ["Permanent/Present Address", `${s.upazila || ""}, ${s.district || ""}, ${s.division || ""}, ${s.country || ""} - ${s.postcode || ""}`],
+            ["Institution / School Name", `${s.schoolName || "N/A"} (EIIN: ${s.eiinNo || "N/A"})`],
+            ["Education Board", s.eduBoard || "N/A"],
+            ["Class, Branch & Roll No", `Class: ${s.studentClass || "N/A"} | Branch: ${s.branch || "N/A"} | Roll: ${s.rollNo || "N/A"}`],
+            ["Date of Registration", s.dateOfReg || "N/A"],
+            ["ID Renewal & Expiry Date", `Valid From: ${s.renewalDate || "N/A"} To: ${s.expiryDate || "N/A"}`]
+        ];
+
+        document.getElementById('cardDetailsTable').innerHTML = rows.map(r => `<tr><td class="lbl">${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+        document.getElementById('cardModal').style.display = 'flex';
+    });
+
+    document.getElementById('downloadJpgBtn').addEventListener('click', () => {
+        if (!currentStudent) return;
+        const cardEl = document.getElementById('printableCard');
+        html2canvas(cardEl, { scale: 2, useCORS: true }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `MRH_Registration_Card_${currentStudent.registrationNo}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.click();
+        });
+    });
+
+    document.getElementById('editProfileBtn').addEventListener('click', () => {
+        if (!currentStudent || (currentStudent.cardStatus || "").trim().toLowerCase() === "active") return;
+        const s = currentStudent;
+        document.getElementById('upRegNo').value = "......." + String(s.registrationNo || "").slice(-3);
+        document.getElementById('upEmail').value = s.email || "";
+
+        document.getElementById('upFullName').value = s.fullName || "";
+        document.getElementById('upFather').value = s.fatherName || "";
+        document.getElementById('upMother').value = s.motherName || "";
+        document.getElementById('upSex').value = s.sex || "Male";
+        document.getElementById('upBlood').value = s.bloodGroup || "A+";
+        document.getElementById('upReligion').value = s.religion || "Islam";
+        document.getElementById('upDob').value = s.dob || "";
+        document.getElementById('upMobile').value = s.mobileNo || "";
+        document.getElementById('upCountry').value = s.country || "";
+        document.getElementById('upDivision').value = s.division || "";
+        document.getElementById('upDistrict').value = s.district || "";
+        document.getElementById('upUpazila').value = s.upazila || "";
+        document.getElementById('upPostcode').value = s.postcode || "";
+        document.getElementById('upLocation').value = s.locationLink || "";
+        document.getElementById('upSchool').value = s.schoolName || "";
+        document.getElementById('upEiin').value = s.eiinNo || "";
+        document.getElementById('upBoard').value = s.eduBoard || "";
+        document.getElementById('upClass').value = s.studentClass || "";
+        document.getElementById('upBranch').value = s.branch || "";
+        document.getElementById('upRoll').value = s.rollNo || "";
+        document.getElementById('upDateReg').value = s.dateOfReg || "";
+
+        document.getElementById('editModal').style.display = 'flex';
+    });
+
+    document.getElementById('studentUpdateForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentStudent || (currentStudent.cardStatus || "").trim().toLowerCase() === "active") {
+            closeModal('editModal');
+            return alert("Your card is now Active. Editing is locked.");
+        }
+
+        const updates = {
+            fullName: document.getElementById('upFullName').value.trim(),
+            fatherName: document.getElementById('upFather').value.trim(),
+            motherName: document.getElementById('upMother').value.trim(),
+            sex: document.getElementById('upSex').value,
+            bloodGroup: document.getElementById('upBlood').value,
+            religion: document.getElementById('upReligion').value,
+            dob: document.getElementById('upDob').value,
+            mobileNo: document.getElementById('upMobile').value.trim(),
+            country: document.getElementById('upCountry').value.trim(),
+            division: document.getElementById('upDivision').value.trim(),
+            district: document.getElementById('upDistrict').value.trim(),
+            upazila: document.getElementById('upUpazila').value.trim(),
+            postcode: document.getElementById('upPostcode').value.trim(),
+            locationLink: document.getElementById('upLocation').value.trim(),
+            schoolName: document.getElementById('upSchool').value.trim(),
+            eiinNo: document.getElementById('upEiin').value.trim(),
+            eduBoard: document.getElementById('upBoard').value.trim(),
+            studentClass: document.getElementById('upClass').value.trim(),
+            branch: document.getElementById('upBranch').value.trim(),
+            rollNo: document.getElementById('upRoll').value.trim(),
+            dateOfReg: document.getElementById('upDateReg').value
+        };
+
+        await updateDoc(doc(db, "students", currentStudent.uid), updates);
+        await update(ref(rtdb, 'students/' + currentStudent.uid), updates);
+        closeModal('editModal');
+        alert("Information updated successfully!");
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Management - M.R.H Online Registration Authority</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --bg: #f1f5f9;
+            --white: #ffffff;
+            --border: #cbd5e1;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: #1e293b; }
+
+        .top-header { background: var(--primary); color: var(--white); padding: 20px; text-align: center; position: relative; }
+        .top-header h1 { font-size: 1.5rem; }
+        .top-header p { font-size: 0.95rem; color: #94a3b8; margin-top: 4px; }
+        .logout-btn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: var(--danger); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; display: none; }
+
+        /* Login Box */
+        .login-container { max-width: 400px; margin: 60px auto; background: var(--white); padding: 30px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+        .login-container h2 { text-align: center; margin-bottom: 20px; color: var(--primary); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; }
+        .btn { padding: 10px 18px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+        .btn-primary { background: var(--accent); color: white; width: 100%; justify-content: center; }
+        .btn-primary:hover { background: #1d4ed8; }
+
+        /* Admin Dashboard Content */
+        .dashboard-container { max-width: 1300px; margin: 25px auto; padding: 0 15px; display: none; }
+        .panel-card { background: var(--white); border-radius: 10px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        .panel-title { font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+        .upload-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; align-items: end; margin-bottom: 20px; }
+        .search-bar { display: flex; gap: 10px; max-width: 350px; width: 100%; }
+        .search-bar input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; width: 100%; }
+
+        /* Tables */
+        .table-responsive { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; font-size: 0.88rem; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        th { background: #f8fafc; font-weight: 700; color: #334155; }
+        tr:hover { background: #f8fafc; }
+
+        /* Badges & Action Buttons */
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: none; }
+        .badge-pending { background: #fef3c7; color: var(--warning); border: 1px solid #fde68a; }
+        .badge-active { background: #dcfce7; color: var(--success); border: 1px solid #bbf7d0; }
+        
+        .act-btn { padding: 6px 10px; border-radius: 5px; border: none; cursor: pointer; color: white; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 4px; margin-right: 4px; }
+        .btn-edit { background: #0284c7; }
+        .btn-del { background: var(--danger); }
+        .btn-view { background: #4f46e5; }
+
+        /* Pagination */
+        .pagination { display: flex; gap: 6px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+        .page-btn { padding: 6px 12px; border: 1px solid var(--border); background: white; border-radius: 5px; cursor: pointer; font-weight: 600; }
+        .page-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .page-dots { padding: 6px 8px; font-weight: bold; color: #64748b; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 1000; justify-content: center; align-items: center; padding: 15px; overflow-y: auto; }
+        .modal-content { background: white; border-radius: 10px; width: 100%; max-width: 650px; padding: 25px; max-height: 90vh; overflow-y: auto; position: relative; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .edit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+        /* A4 Registration Card Design */
+        .card-modal-content { max-width: 850px; background: #e2e8f0; }
+        #printableCard {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            margin: 0 auto;
+            padding: 18mm;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            position: relative;
+            border: 2px solid #1e3a8a;
+            color: #0f172a;
+        }
+        .card-border-inner { border: 1px solid #93c5fd; padding: 20px; height: 100%; position: relative; }
+        .card-header { text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 15px; margin-bottom: 20px; }
+        .card-header h2 { color: #1e3a8a; font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
+        .card-header p { font-size: 14px; font-weight: 600; color: #475569; margin-top: 4px; }
+        .card-badge { display: inline-block; background: #1e3a8a; color: white; padding: 5px 18px; border-radius: 4px; font-weight: bold; margin-top: 10px; font-size: 14px; letter-spacing: 1px; }
+        .card-meta { display: flex; justify-content: space-between; background: #f8fafc; padding: 10px 15px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 20px; font-weight: 700; font-size: 14px; }
+        .card-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .card-table td { padding: 9px 12px; border: 1px solid #cbd5e1; font-size: 13.5px; white-space: normal; }
+        .card-table td.lbl { font-weight: 700; background: #f1f5f9; width: 32%; color: #1e293b; }
+        .card-footer { margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; color: #475569; }
+        .sig-box { text-align: center; border-top: 1px solid #0f172a; padding-top: 5px; width: 180px; font-weight: 700; }
+
+        @media (max-width: 768px) {
+            .upload-grid, .edit-grid { grid-template-columns: 1fr; }
+            .logout-btn { position: static; transform: none; margin-top: 10px; }
+            #printableCard { width: 100%; min-height: auto; padding: 10px; }
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printableCard, #printableCard * { visibility: visible; }
+            #printableCard { position: fixed; left: 0; top: 0; width: 210mm; height: 297mm; margin: 0; box-shadow: none; border: 2px solid #1e3a8a; }
+            @page { size: A4 portrait; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-header">
+    <h1>M.R.H Online Registration Authority</h1>
+    <p>Student Registration Admin Management</p>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+</div>
+
+<!-- Admin Login Form -->
+<div class="login-container" id="loginSection">
+    <h2>Admin Login</h2>
+    <form id="adminLoginForm">
+        <div class="form-group">
+            <label>Admin Email</label>
+            <input type="email" id="adminEmail" required>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="adminPassword" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Login to Management Panel</button>
+    </form>
+</div>
+
+<!-- Admin Management Dashboard -->
+<div class="dashboard-container" id="adminDashboard">
+    
+    <!-- Section 1: ID Upload & Management -->
+    <div class="panel-card">
+        <div class="panel-title">
+            <span>1. Authorize Student ID Numbers</span>
+            <div class="search-bar">
+                <input type="text" id="searchIdInput" placeholder="Search by ID No...">
+            </div>
+        </div>
+
+        <form id="idUploadForm" class="upload-grid">
+            <div class="form-group" style="margin:0;">
+                <label>ID No</label>
+                <input type="text" id="newIdNo" placeholder="e.g. MRH-2026-001" required>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label>Registration/Renewal Date</label>
+                <input type="date" id="newRenewalDate" required>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label>Expiry Date</label>
+                <input type="date" id="newExpiryDate" required>
+            </div>
+            <button type="submit" class="btn btn-primary" id="uploadIdBtn">Upload ID</button>
+        </form>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID No</th>
+                        <th>Registration/Renewal Date</th>
+                        <th>Expiry Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="idTableBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination" id="idPagination"></div>
+    </div>
+
+    <!-- Section 2: Registered Students Management -->
+    <div class="panel-card">
+        <div class="panel-title">
+            <span>2. Registered Students List (Total: <span id="totalStudentBadge">0</span>)</span>
+            <div class="search-bar">
+                <input type="text" id="searchStudentIdInput" placeholder="Search Student by ID No...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Serial</th>
+                        <th>Give the card</th>
+                        <th>Action</th>
+                        <th>Reg No</th>
+                        <th>M.R.H ID No</th>
+                        <th>Full Name</th>
+                        <th>Father's Name</th>
+                        <th>Mother's Name</th>
+                        <th>Sex</th>
+                        <th>Blood</th>
+                        <th>Religion</th>
+                        <th>DOB</th>
+                        <th>Mobile</th>
+                        <th>Address (Upazila, Dist, Div, Country, Post)</th>
+                        <th>Location</th>
+                        <th>Renewal Date</th>
+                        <th>Expiry Date</th>
+                        <th>School Name</th>
+                        <th>EIIN</th>
+                        <th>Board</th>
+                        <th>Class</th>
+                        <th>Branch</th>
+                        <th>Roll</th>
+                        <th>Date of Reg</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody"></tbody>
+            </table>
+        </div>
+        <div class="pagination" id="studentPagination"></div>
+    </div>
+</div>
+
+<!-- Edit ID Modal -->
+<div class="modal" id="editIdModal">
+    <div class="modal-content" style="max-width: 450px;">
+        <div class="modal-header">
+            <h3>Edit ID Information</h3>
+            <button class="close-modal" onclick="closeModal('editIdModal')">&times;</button>
+        </div>
+        <form id="editIdForm">
+            <div class="form-group">
+                <label>ID No (Read-Only)</label>
+                <input type="text" id="editIdNo" readonly style="background:#f1f5f9;">
+            </div>
+            <div class="form-group">
+                <label>Registration/Renewal Date</label>
+                <input type="date" id="editIdRenewal" required>
+            </div>
+            <div class="form-group">
+                <label>Expiry Date</label>
+                <input type="date" id="editIdExpiry" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal" id="editStudentModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Student Details</h3>
+            <button class="close-modal" onclick="closeModal('editStudentModal')">&times;</button>
+        </div>
+        <form id="editStudentForm">
+            <input type="hidden" id="editStuUid">
+            <div class="edit-grid">
+                <div class="form-group"><label>Registration No (Locked)</label><input type="text" id="esRegNo" disabled></div>
+                <div class="form-group"><label>M.R.H ID No (Locked)</label><input type="text" id="esMrhId" disabled></div>
+                <div class="form-group"><label>Renewal Date (Locked)</label><input type="text" id="esRenewal" disabled></div>
+                <div class="form-group"><label>Expiry Date (Locked)</label><input type="text" id="esExpiry" disabled></div>
+                <div class="form-group"><label>Email (Locked)</label><input type="text" id="esEmail" disabled></div>
+                <div class="form-group"><label>Full Name</label><input type="text" id="esFullName" required></div>
+                <div class="form-group"><label>Father's Name</label><input type="text" id="esFather" required></div>
+                <div class="form-group"><label>Mother's Name</label><input type="text" id="esMother" required></div>
+                <div class="form-group"><label>Sex</label><select id="esSex"><option>Male</option><option>Female</option><option>Others</option></select></div>
+                <div class="form-group"><label>Blood Group</label><select id="esBlood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+                <div class="form-group"><label>Religion</label><select id="esReligion"><option>Islam</option><option>Hindu</option><option>Christian</option><option>Buddhist</option><option>Others</option></select></div>
+                <div class="form-group"><label>Date of Birth</label><input type="date" id="esDob" required></div>
+                <div class="form-group"><label>Mobile No</label><input type="text" id="esMobile"></div>
+                <div class="form-group"><label>Country</label><input type="text" id="esCountry" required></div>
+                <div class="form-group"><label>Division</label><input type="text" id="esDivision" required></div>
+                <div class="form-group"><label>District</label><input type="text" id="esDistrict" required></div>
+                <div class="form-group"><label>Upazila</label><input type="text" id="esUpazila" required></div>
+                <div class="form-group"><label>Postcode</label><input type="text" id="esPostcode" required></div>
+                <div class="form-group"><label>Location Link</label><input type="url" id="esLocation" required></div>
+                <div class="form-group"><label>School Name</label><input type="text" id="esSchool" required></div>
+                <div class="form-group"><label>EIIN No</label><input type="text" id="esEiin" required></div>
+                <div class="form-group"><label>Education Board</label><input type="text" id="esBoard"></div>
+                <div class="form-group"><label>Class</label><input type="text" id="esClass" required></div>
+                <div class="form-group"><label>Branch</label><input type="text" id="esBranch" required></div>
+                <div class="form-group"><label>Roll No</label><input type="text" id="esRoll" required></div>
+                <div class="form-group"><label>Date Of Registration</label><input type="date" id="esDateReg" required></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:15px;">Update Student Record</button>
+        </form>
+    </div>
+</div>
+
+<!-- View Registration Card Modal -->
+<div class="modal" id="cardModal">
+    <div class="modal-content card-modal-content">
+        <div class="modal-header" style="background:white; padding:12px 20px; border-radius:8px; margin-bottom:15px;">
+            <h3>Student Registration Card (A4 Format)</h3>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button class="btn" style="background:#16a34a; color:white;" onclick="window.print()">Print A4 Page</button>
+                <button class="close-modal" onclick="closeModal('cardModal')">&times;</button>
+            </div>
+        </div>
+        
+        <div id="printableCard">
+            <div class="card-border-inner">
+                <div class="card-header">
+                    <h2>M.R.H Online Registration Authority</h2>
+                    <p>Official Student Registration Certificate & Identity Card</p>
+                    <div class="card-badge">STUDENT REGISTRATION CARD</div>
+                </div>
+
+                <div class="card-meta">
+                    <span>Serial No: <span id="cSerial"></span></span>
+                    <span>Registration No: <span id="cRegNo"></span></span>
+                    <span>M.R.H ID: <span id="cMrhId"></span></span>
+                </div>
+
+                <table class="card-table" id="cardDetailsTable"></table>
+
+                <div class="card-footer">
+                    <div>
+                        <p><strong>Verification Status:</strong> <span id="cStatus"></span></p>
+                        <p>Generated by M.R.H Online Registration Authority</p>
+                    </div>
+                    <div class="sig-box">
+                        Authorized Signature<br>
+                        <small style="font-weight:normal;">M.R.H Online Registration Authority</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getDatabase, ref, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDML_5f7ACdq0AUDN7Kc2VZmz_2p05jBNU",
+        authDomain: "mrh-studeninfo.firebaseapp.com",
+        databaseURL: "https://mrh-studeninfo-default-rtdb.firebaseio.com",
+        projectId: "mrh-studeninfo",
+        storageBucket: "mrh-studeninfo.firebasestorage.app",
+        messagingSenderId: "698135384881",
+        appId: "1:698135384881:web:a30b0bafe87e6da947d610"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+
+    const ADMIN_EMAIL = "mdriadhassan5050@gmail.com";
+
+    let allIds = [];
+    let filteredIds = [];
+    let idCurrentPage = 1;
+
+    let allStudents = [];
+    let filteredStudents = [];
+    let stuCurrentPage = 1;
+    const ITEMS_PER_PAGE = 5;
+
+    window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+    onAuthStateChanged(auth, (user) => {
+        if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL) {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'inline-block';
+            loadRealtimeData();
+        } else {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'none';
+        }
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+        const pass = document.getElementById('adminPassword').value;
+        if (email !== ADMIN_EMAIL) {
+            return alert("Access Denied: Unauthorized Admin Email.");
+        }
+        try {
+            await signInWithEmailAndPassword(auth, email, pass);
+        } catch (err) {
+            alert("Login Failed: " + err.message);
+        }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+    function loadRealtimeData() {
+        onSnapshot(collection(db, "allowed_ids"), (snapshot) => {
+            allIds = [];
+            snapshot.forEach(doc => allIds.push({ id: doc.id, ...doc.data() }));
+            applyIdSearch();
+        });
+
+        const q = query(collection(db, "students"), orderBy("serialNo", "desc"));
+        onSnapshot(q, (snapshot) => {
+            allStudents = [];
+            snapshot.forEach(doc => allStudents.push({ uid: doc.id, ...doc.data() }));
+            document.getElementById('totalStudentBadge').textContent = allStudents.length;
+            applyStudentSearch();
+        });
+    }
+
+    document.getElementById('idUploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const idNo = document.getElementById('newIdNo').value.trim();
+        const renewalDate = document.getElementById('newRenewalDate').value;
+        const expiryDate = document.getElementById('newExpiryDate').value;
+
+        try {
+            const payload = { idNo, renewalDate, expiryDate, createdAt: new Date().toISOString() };
+            await setDoc(doc(db, "allowed_ids", idNo), payload);
+            await set(ref(rtdb, 'allowed_ids/' + idNo.replace(/[.#$\[\]]/g, '_')), payload);
+            document.getElementById('idUploadForm').reset();
+            alert("ID Uploaded Successfully!");
+        } catch (err) {
+            alert("Error uploading ID: " + err.message);
+        }
+    });
+
+    function renderPagination(containerId, totalItems, currentPage, onPageChange) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+        if (totalPages <= 1) return;
+
+        let startPage = Math.max(1, currentPage - 2);
+        let endPage = Math.min(totalPages, startPage + 4);
+        if (endPage - startPage < 4) {
+            startPage = Math.max(1, endPage - 4);
+        }
+
+        if (startPage > 1) {
+            const firstBtn = document.createElement('button');
+            firstBtn.className = 'page-btn';
+            firstBtn.textContent = '1';
+            firstBtn.onclick = () => onPageChange(1);
+            container.appendChild(firstBtn);
+            if (startPage > 2) {
+                const dots = document.createElement('span');
+                dots.className = 'page-dots';
+                dots.textContent = '...';
+                container.appendChild(dots);
+            }
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+            btn.textContent = i;
+            btn.onclick = () => onPageChange(i);
+            container.appendChild(btn);
+        }
+
+        if (endPage < totalPages) {
+            const dots = document.createElement('span');
+            dots.className = 'page-dots';
+            dots.textContent = '...';
+            container.appendChild(dots);
+
+            const lastBtn = document.createElement('button');
+            lastBtn.className = 'page-btn';
+            lastBtn.textContent = totalPages;
+            lastBtn.onclick = () => onPageChange(totalPages);
+            container.appendChild(lastBtn);
+        }
+    }
+
+    document.getElementById('searchIdInput').addEventListener('input', () => {
+        idCurrentPage = 1;
+        applyIdSearch();
+    });
+
+    function applyIdSearch() {
+        const term = document.getElementById('searchIdInput').value.trim().toLowerCase();
+        filteredIds = allIds.filter(item => item.idNo.toLowerCase().includes(term));
+        renderIdTable();
+    }
+
+    function renderIdTable() {
+        const tbody = document.getElementById('idTableBody');
+        tbody.innerHTML = '';
+        const start = (idCurrentPage - 1) * ITEMS_PER_PAGE;
+        const pageData = filteredIds.slice(start, start + ITEMS_PER_PAGE);
+
+        pageData.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${item.idNo}</strong></td>
+                <td>${item.renewalDate}</td>
+                <td>${item.expiryDate}</td>
+                <td>
+                    <button class="act-btn btn-edit" onclick="openEditId('${item.idNo}', '${item.renewalDate}', '${item.expiryDate}')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit
+                    </button>
+                    <button class="act-btn btn-del" onclick="deleteId('${item.idNo}')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        renderPagination('idPagination', filteredIds.length, idCurrentPage, (p) => {
+            idCurrentPage = p;
+            renderIdTable();
+        });
+    }
+
+    window.openEditId = (idNo, renewal, expiry) => {
+        document.getElementById('editIdNo').value = idNo;
+        document.getElementById('editIdRenewal').value = renewal;
+        document.getElementById('editIdExpiry').value = expiry;
+        document.getElementById('editIdModal').style.display = 'flex';
+    };
+
+    document.getElementById('editIdForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const idNo = document.getElementById('editIdNo').value;
+        const renewalDate = document.getElementById('editIdRenewal').value;
+        const expiryDate = document.getElementById('editIdExpiry').value;
+        await updateDoc(doc(db, "allowed_ids", idNo), { renewalDate, expiryDate });
+        await update(ref(rtdb, 'allowed_ids/' + idNo.replace(/[.#$\[\]]/g, '_')), { renewalDate, expiryDate });
+        closeModal('editIdModal');
+    });
+
+    window.deleteId = async (idNo) => {
+        if (confirm(`Delete ID ${idNo}?`)) {
+            await deleteDoc(doc(db, "allowed_ids", idNo));
+            await remove(ref(rtdb, 'allowed_ids/' + idNo.replace(/[.#$\[\]]/g, '_')));
+        }
+    };
+
+    document.getElementById('searchStudentIdInput').addEventListener('input', () => {
+        stuCurrentPage = 1;
+        applyStudentSearch();
+    });
+
+    function applyStudentSearch() {
+        const term = document.getElementById('searchStudentIdInput').value.trim().toLowerCase();
+        filteredStudents = allStudents.filter(s => s.mrhId.toLowerCase().includes(term));
+        renderStudentTable();
+    }
+
+    function renderStudentTable() {
+        const tbody = document.getElementById('studentTableBody');
+        tbody.innerHTML = '';
+        const start = (stuCurrentPage - 1) * ITEMS_PER_PAGE;
+        const pageData = filteredStudents.slice(start, start + ITEMS_PER_PAGE);
+
+        pageData.forEach(s => {
+            const isActive = s.cardStatus === "Active";
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${s.serialNo}</td>
+                <td>
+                    <button class="badge ${isActive ? 'badge-active' : 'badge-pending'}" onclick="toggleCardStatus('${s.uid}', '${s.cardStatus}')">
+                        ${s.cardStatus}
+                    </button>
+                </td>
+                <td>
+                    <button class="act-btn btn-edit" onclick="openEditStudent('${s.uid}')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit
+                    </button>
+                    <button class="act-btn btn-del" onclick="deleteStudent('${s.uid}', '${s.fullName}')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete
+                    </button>
+                    <button class="act-btn btn-view" onclick="viewCard('${s.uid}')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="13" y2="16"/></svg> View Card
+                    </button>
+                </td>
+                <td><strong>${s.registrationNo}</strong></td>
+                <td><strong>${s.mrhId}</strong></td>
+                <td>${s.fullName}</td>
+                <td>${s.fatherName}</td>
+                <td>${s.motherName}</td>
+                <td>${s.sex}</td>
+                <td>${s.bloodGroup}</td>
+                <td>${s.religion}</td>
+                <td>${s.dob}</td>
+                <td>${s.mobileNo}</td>
+                <td>${s.upazila}, ${s.district}, ${s.division}, ${s.country} - ${s.postcode}</td>
+                <td><a href="${s.locationLink}" target="_blank">Map</a></td>
+                <td>${s.renewalDate}</td>
+                <td>${s.expiryDate}</td>
+                <td>${s.schoolName}</td>
+                <td>${s.eiinNo}</td>
+                <td>${s.eduBoard}</td>
+                <td>${s.studentClass}</td>
+                <td>${s.branch}</td>
+                <td>${s.rollNo}</td>
+                <td>${s.dateOfReg}</td>
+                <td>${s.email}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        renderPagination('studentPagination', filteredStudents.length, stuCurrentPage, (p) => {
+            stuCurrentPage = p;
+            renderStudentTable();
+        });
+    }
+
+    window.toggleCardStatus = async (uid, currentStatus) => {
+        const nextStatus = currentStatus === "Pending" ? "Active" : "Pending";
+        if (confirm(`Change Card Status to "${nextStatus}"?`)) {
+            await updateDoc(doc(db, "students", uid), { cardStatus: nextStatus });
+            await update(ref(rtdb, 'students/' + uid), { cardStatus: nextStatus });
+        }
+    };
+
+    window.openEditStudent = (uid) => {
+        const s = allStudents.find(st => st.uid === uid);
+        if (!s) return;
+        document.getElementById('editStuUid').value = s.uid;
+        document.getElementById('esRegNo').value = s.registrationNo;
+        document.getElementById('esMrhId').value = s.mrhId;
+        document.getElementById('esRenewal').value = s.renewalDate;
+        document.getElementById('esExpiry').value = s.expiryDate;
+        document.getElementById('esEmail').value = s.email;
+
+        document.getElementById('esFullName').value = s.fullName;
+        document.getElementById('esFather').value = s.fatherName;
+        document.getElementById('esMother').value = s.motherName;
+        document.getElementById('esSex').value = s.sex;
+        document.getElementById('esBlood').value = s.bloodGroup;
+        document.getElementById('esReligion').value = s.religion;
+        document.getElementById('esDob').value = s.dob;
+        document.getElementById('esMobile').value = s.mobileNo;
+        document.getElementById('esCountry').value = s.country;
+        document.getElementById('esDivision').value = s.division;
+        document.getElementById('esDistrict').value = s.district;
+        document.getElementById('esUpazila').value = s.upazila;
+        document.getElementById('esPostcode').value = s.postcode;
+        document.getElementById('esLocation').value = s.locationLink;
+        document.getElementById('esSchool').value = s.schoolName;
+        document.getElementById('esEiin').value = s.eiinNo;
+        document.getElementById('esBoard').value = s.eduBoard;
+        document.getElementById('esClass').value = s.studentClass;
+        document.getElementById('esBranch').value = s.branch;
+        document.getElementById('esRoll').value = s.rollNo;
+        document.getElementById('esDateReg').value = s.dateOfReg;
+
+        document.getElementById('editStudentModal').style.display = 'flex';
+    };
+
+    document.getElementById('editStudentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const uid = document.getElementById('editStuUid').value;
+        const updates = {
+            fullName: document.getElementById('esFullName').value.trim(),
+            fatherName: document.getElementById('esFather').value.trim(),
+            motherName: document.getElementById('esMother').value.trim(),
+            sex: document.getElementById('esSex').value,
+            bloodGroup: document.getElementById('esBlood').value,
+            religion: document.getElementById('esReligion').value,
+            dob: document.getElementById('esDob').value,
+            mobileNo: document.getElementById('esMobile').value.trim(),
+            country: document.getElementById('esCountry').value.trim(),
+            division: document.getElementById('esDivision').value.trim(),
+            district: document.getElementById('esDistrict').value.trim(),
+            upazila: document.getElementById('esUpazila').value.trim(),
+            postcode: document.getElementById('esPostcode').value.trim(),
+            locationLink: document.getElementById('esLocation').value.trim(),
+            schoolName: document.getElementById('esSchool').value.trim(),
+            eiinNo: document.getElementById('esEiin').value.trim(),
+            eduBoard: document.getElementById('esBoard').value.trim(),
+            studentClass: document.getElementById('esClass').value.trim(),
+            branch: document.getElementById('esBranch').value.trim(),
+            rollNo: document.getElementById('esRoll').value.trim(),
+            dateOfReg: document.getElementById('esDateReg').value
+        };
+        await updateDoc(doc(db, "students", uid), updates);
+        await update(ref(rtdb, 'students/' + uid), updates);
+        closeModal('editStudentModal');
+        alert("Student updated successfully!");
+    });
+
+    window.deleteStudent = async (uid, name) => {
+        if (confirm(`Are you sure you want to delete student "${name}"?`)) {
+            await deleteDoc(doc(db, "students", uid));
+            await remove(ref(rtdb, 'students/' + uid));
+        }
+    };
+
+    window.viewCard = (uid) => {
+        const s = allStudents.find(st => st.uid === uid);
+        if (!s) return;
+        document.getElementById('cSerial').textContent = s.serialNo;
+        document.getElementById('cRegNo').textContent = s.registrationNo;
+        document.getElementById('cMrhId').textContent = s.mrhId;
+        document.getElementById('cStatus').textContent = s.cardStatus;
+
+        const rows = [
+            ["Student Full Name", s.fullName],
+            ["Father's Name", s.fatherName],
+            ["Mother's Name", s.motherName],
+            ["Date of Birth & Sex", `${s.dob} | ${s.sex}`],
+            ["Blood Group & Religion", `${s.bloodGroup} | ${s.religion}`],
+            ["Mobile No & Email", `${s.mobileNo} | ${s.email}`],
+            ["Permanent/Present Address", `${s.upazila}, ${s.district}, ${s.division}, ${s.country} - ${s.postcode}`],
+            ["Institution / School Name", `${s.schoolName} (EIIN: ${s.eiinNo})`],
+            ["Education Board", s.eduBoard],
+            ["Class, Branch & Roll No", `Class: ${s.studentClass} | Branch: ${s.branch} | Roll: ${s.rollNo}`],
+            ["Date of Registration", s.dateOfReg],
+            ["ID Renewal & Expiry Date", `Valid From: ${s.renewalDate} To: ${s.expiryDate}`]
+        ];
+
+        const table = document.getElementById('cardDetailsTable');
+        table.innerHTML = rows.map(r => `<tr><td class="lbl">${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+        document.getElementById('cardModal').style.display = 'flex';
+    };
+</script>
+</body>
+</html>
