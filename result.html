@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>M.R.H Online - Check Your Result</title>
+    <title>M.R.H Online Registration Authority - Check Result</title>
+    <!-- Scannable Barcode & Export Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-app.js";
@@ -25,7 +29,6 @@
 
         window.firebase = { database, ref, get };
     </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -35,1393 +38,1119 @@
         }
 
         body {
-            font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f1f5f9;
             min-height: 100vh;
             padding: 20px;
-            color: #333;
+            color: #1e293b;
         }
 
         .app-container {
-            max-width: 1200px;
+            max-width: 1000px;
             margin: 0 auto;
         }
 
-        /* Header Styles */
-        .main-header {
+        /* Portal Search Form Styles */
+        .portal-header {
+            background: #0f5257;
+            color: #ffffff;
+            padding: 22px 20px;
+            border-radius: 10px;
             text-align: center;
-            margin-bottom: 40px;
-            padding: 25px 20px;
-            background: linear-gradient(to right, #1a2980, #26d0ce);
-            color: white;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(26, 41, 128, 0.2);
-            position: relative;
-            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 14px rgba(15, 82, 87, 0.18);
         }
 
-        .main-header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 5px;
-            background: linear-gradient(to right, #ff9a00, #ff0080);
+        .portal-header h1 {
+            font-family: 'Times New Roman', Georgia, serif;
+            font-size: 1.75rem;
+            margin-bottom: 4px;
         }
 
-        .logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-
-        .logo-icon {
-            font-size: 2.5rem;
-            color: #ffd700;
-            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.3));
-        }
-
-        .header-title {
-            font-size: 2.2rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .header-subtitle {
-            font-size: 1.2rem;
+        .portal-header p {
+            font-size: 0.92rem;
             opacity: 0.9;
-            font-weight: 300;
         }
 
-        /* Timer Container */
-        .timer-container {
-            background: linear-gradient(to right, #ff416c, #ff4b2b);
-            color: white;
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 20px;
-            text-align: center;
-            box-shadow: 0 8px 25px rgba(255, 65, 108, 0.3);
-            display: none;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-            100% { transform: scale(1); }
-        }
-
-        .timer-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .timer-title i {
-            font-size: 1.5rem;
-        }
-
-        .timer-display {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .timer-unit {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 15px;
-            border-radius: 10px;
-            min-width: 80px;
-        }
-
-        .timer-value {
-            font-size: 2.5rem;
-            font-weight: 800;
-            font-family: 'Courier New', monospace;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-        }
-
-        .timer-label {
-            font-size: 0.9rem;
-            opacity: 0.9;
-            margin-top: 5px;
-        }
-
-        /* Form Container */
-        .form-container {
-            background: white;
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-            margin-bottom: 30px;
-            animation: slideUp 0.6s ease;
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .form-title {
-            color: #2c3e50;
-            font-size: 1.8rem;
-            margin-bottom: 30px;
-            text-align: center;
+        .search-card {
             position: relative;
-            padding-bottom: 15px;
-        }
-
-        .form-title::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 4px;
-            background: linear-gradient(to right, #26d0ce, #1a2980);
-            border-radius: 2px;
-        }
-
-        /* Input Groups */
-        .input-group {
-            margin-bottom: 25px;
-        }
-
-        .input-label {
-            display: block;
-            margin-bottom: 10px;
-            color: #2c3e50;
-            font-weight: 600;
-            font-size: 1.1rem;
-        }
-
-        .input-field {
-            width: 100%;
-            padding: 18px 20px;
-            border: 2px solid #e1e8ed;
+            background: #ffffff;
+            max-width: 560px;
+            margin: 0 auto 28px;
+            padding: 28px 24px 74px;
             border-radius: 12px;
-            font-size: 16px;
-            transition: all 0.3s;
-            background: #f8f9fa;
-            color: #333;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
         }
 
-        .input-field:focus {
-            border-color: #26d0ce;
-            background: white;
-            outline: none;
-            box-shadow: 0 0 0 4px rgba(38, 208, 206, 0.1);
-            transform: translateY(-2px);
-        }
-
-        .input-field::placeholder {
-            color: #95a5a6;
-        }
-
-        /* Examination Select Field */
-        select.input-field {
-            appearance: none;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 20px center;
-            background-size: 18px;
-            padding-right: 50px;
-            cursor: pointer;
-        }
-
-        select.input-field option {
-            padding: 12px;
-            background: white;
-            color: #333;
-        }
-
-        /* Solve Match Container */
-        .math-container {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 25px;
-            margin: 30px 0;
-            border: 2px dashed #26d0ce;
-            text-align: center;
-        }
-
-        .math-title {
-            color: #2c3e50;
-            font-size: 1.2rem;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .math-title i {
-            color: #1a2980;
-        }
-
-        .math-problem {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: #1a2980;
-            margin-bottom: 20px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-            font-family: 'Courier New', monospace;
-            letter-spacing: 2px;
-        }
-
-        .math-input-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .math-input {
-            width: 120px;
-            padding: 15px;
-            border: 2px solid #e1e8ed;
-            border-radius: 10px;
-            font-size: 1.5rem;
-            text-align: center;
-            font-weight: 600;
-            font-family: 'Courier New', monospace;
-            transition: all 0.3s;
-        }
-
-        .math-input:focus {
-            border-color: #26d0ce;
-            outline: none;
-            box-shadow: 0 0 0 4px rgba(38, 208, 206, 0.1);
-            transform: scale(1.05);
-        }
-
-        .math-hint {
-            color: #7f8c8d;
-            font-size: 0.9rem;
-            margin-top: 15px;
-            font-style: italic;
-        }
-
-        /* Button Styles */
-        .submit-btn {
-            background: linear-gradient(to right, #1a2980, #26d0ce);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            padding: 18px 40px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            margin-top: 10px;
-            letter-spacing: 0.5px;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(26, 41, 128, 0.3);
-            background: linear-gradient(to right, #26d0ce, #1a2980);
-        }
-
-        .submit-btn:active {
-            transform: translateY(-1px);
-        }
-
-        .submit-btn i {
-            font-size: 1.2rem;
-        }
-
-        .submit-btn:disabled {
-            background: linear-gradient(to right, #7f8c8d, #95a5a6);
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        /* Result Container - Initially Hidden */
-        .result-container {
-            display: none;
-            animation: fadeIn 0.8s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        /* A4 Result Card Styles - Your Provided Design */
-        .result-card-a4 {
-            width: 210mm;
-            min-height: 297mm;
-            margin: 0 auto;
-            background: #fff;
-            padding: 20mm;
-            box-sizing: border-box;
-            box-shadow: 0 0 15px rgba(0,0,0,0.2);
-        }
-
-        /* Header */
-        .card-header {
-            text-align: center;
-            border-bottom: 3px solid #4b0082;
+        .search-card h2 {
+            font-size: 1.25rem;
+            color: #0f5257;
+            margin-bottom: 18px;
             padding-bottom: 10px;
-            margin-bottom: 30px;
-        }
-        .card-header h1 {
-            margin: 5px 0;
-            font-weight: 700;
-            font-size: 26px;
-            color: #4b0082;
-        }
-        .card-header h3 {
-            margin: 5px 0;
-            font-weight: 500;
-            font-size: 18px;
-            color: #ff4500;
-        }
-
-        /* Student Info Heading */
-        .student-info-header {
-            text-align: center;
-            margin-top: 20px;
-            font-weight: 700;
-            font-size: 18px;
-            color: #4b0082;
-            text-decoration: underline;
-            margin-bottom: 15px;
-        }
-
-        /* Student Info Table */
-        .student-info {
-            margin: 10px auto;
-            width: 90%;
-            border-collapse: collapse;
-            table-layout: fixed;
-            text-align: center;
-            font-size: 14px;
-        }
-        .student-info th, .student-info td {
-            border: 1px solid #4b0082;
-            padding: 10px;
-            word-wrap: break-word;
-        }
-        .student-info th {
-            background: linear-gradient(90deg, #ff7f50, #ffb347);
-            color: #fff;
-        }
-        .student-info td {
-            background: #fff0f5;
-        }
-
-        /* Grade Sheet Header */
-        .grade-sheet-header {
-            text-align: center;
-            margin-top: 30px;
-            font-weight: 700;
-            font-size: 18px;
-            color: #4b0082;
-            text-decoration: underline;
-            margin-bottom: 15px;
-        }
-
-        /* Grade Sheet Table */
-        .grade-sheet {
-            margin-top: 10px;
-            width: 90%;
-            margin-left: auto;
-            margin-right: auto;
-            border-collapse: collapse;
-            text-align: center;
-            font-size: 14px;
-        }
-        .grade-sheet th, .grade-sheet td {
-            border: 1px solid #4b0082;
-            padding: 8px;
-        }
-        .grade-sheet th {
-            background: linear-gradient(90deg, #4b0082, #8a2be2);
-            color: #fff;
-        }
-        .grade-sheet td {
-            background: #e6e6fa;
-        }
-
-        /* Footer Section */
-        .card-footer {
-            margin-top: 50px;
-            padding-top: 30px;
-            border-top: 2px dashed #ddd;
+            border-bottom: 1px solid #e2e8f0;
             text-align: center;
         }
 
-        .official-stamp {
-            display: inline-block;
-            border: 3px solid #4b0082;
-            padding: 15px 30px;
-            border-radius: 5px;
-            font-weight: 700;
-            color: #4b0082;
-            margin-bottom: 20px;
-            font-size: 18px;
-            letter-spacing: 1px;
+        .form-group {
+            margin-bottom: 16px;
         }
 
-        .footer-note {
-            font-size: 13px;
-            color: #666;
-            line-height: 1.6;
-            margin-top: 15px;
-        }
-
-        /* Print Button */
-        .print-section {
-            text-align: center;
-            margin-top: 40px;
-            padding-top: 30px;
-            border-top: 2px dashed #e1e8ed;
-        }
-
-        .print-btn {
-            background: linear-gradient(90deg, #4b0082, #8a2be2);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            padding: 18px 45px;
-            font-size: 1.1rem;
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
             font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: inline-flex;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #94a3b8;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #f8fafc;
+            color: #0f172a;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #0f5257;
+            background: #ffffff;
+        }
+
+        .captcha-row {
+            display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
             gap: 12px;
-            box-shadow: 0 10px 25px rgba(75, 0, 130, 0.3);
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin: 18px 0;
         }
 
-        .print-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 30px rgba(75, 0, 130, 0.4);
+        .captcha-q {
+            font-family: 'Courier New', monospace;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f5257;
         }
 
-        .print-btn:active {
-            transform: translateY(-1px);
-        }
-
-        .print-btn svg {
-            width: 20px;
-            height: 20px;
-            fill: white;
-        }
-
-        /* Message Styles */
-        .message {
-            padding: 20px;
-            border-radius: 12px;
-            margin: 20px 0;
+        .captcha-input {
+            width: 110px;
+            padding: 9px 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 700;
             text-align: center;
-            font-weight: 600;
-            display: none;
-            animation: slideIn 0.5s ease;
         }
 
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateX(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .message.error {
-            background: linear-gradient(to right, #ff416c, #ff4b2b);
-            color: white;
-        }
-
-        .message.success {
-            background: linear-gradient(to right, #00b09b, #96c93d);
-            color: white;
-        }
-
-        .message.warning {
-            background: linear-gradient(to right, #FFA000, #FFCA28);
-            color: white;
-        }
-
-        /* Loading Spinner */
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 40px;
-        }
-
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #f3f3f3;
-            border-top: 5px solid #26d0ce;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /* Back Button */
-        .back-btn {
-            background: linear-gradient(to right, #7f8c8d, #95a5a6);
-            color: white;
+        .search-btn {
+            width: 100%;
+            padding: 13px;
+            background: #0f5257;
+            color: #ffffff;
             border: none;
-            border-radius: 12px;
-            padding: 15px 30px;
+            border-radius: 8px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .search-btn:hover {
+            background: #0a3b3f;
+        }
+
+        .search-btn:active {
+            transform: scale(0.99);
+        }
+
+        /* Bottom-Right Corner Calculator Icon Button */
+        .calc-corner-btn {
+            position: absolute;
+            right: 18px;
+            bottom: 16px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1.5px solid #99f6e4;
+            background: #f0fdfa;
+            color: #0f5257;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            margin-top: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(15, 82, 87, 0.14);
+            transition: all 0.2s ease;
         }
 
-        .back-btn:hover {
+        .calc-corner-btn:hover {
+            background: #0f5257;
+            color: #ffffff;
+            border-color: #0f5257;
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(127, 140, 141, 0.3);
         }
 
-        /* Footer */
-        .footer {
-            text-align: center;
-            padding: 30px 20px;
-            color: #7f8c8d;
+        .calc-corner-btn::after {
+            content: "Calculator";
+            position: absolute;
+            right: 52px;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .calc-corner-btn:hover::after {
+            opacity: 1;
+        }
+
+        /* =========================================================
+           CALCULATOR POPUP MODAL
+           ========================================================= */
+        .calc-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(3px);
+            z-index: 1200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .calc-modal-backdrop.open {
+            display: flex;
+        }
+
+        .calc-popup {
+            width: 100%;
+            max-width: 340px;
+            background: #0f172a;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: calcPop 0.2s ease;
+        }
+
+        @keyframes calcPop {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .calc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: #0f5257;
+            color: #ffffff;
+        }
+
+        .calc-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.96rem;
+            font-weight: 700;
+        }
+
+        .calc-close-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calc-close-btn:hover {
+            background: #dc2626;
+        }
+
+        .calc-screen {
+            padding: 18px;
+            background: #1e293b;
+            text-align: right;
+        }
+
+        .calc-expr {
+            min-height: 20px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .calc-output {
+            margin-top: 6px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .calc-keys {
+            padding: 14px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #0f172a;
+        }
+
+        .calc-key {
+            height: 50px;
+            border: none;
+            border-radius: 11px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: #1e293b;
+            color: #f8fafc;
+            transition: transform 0.1s, background 0.15s;
+        }
+
+        .calc-key:hover {
+            background: #334155;
+        }
+
+        .calc-key:active {
+            transform: scale(0.95);
+        }
+
+        .calc-key.op {
+            background: #0f5257;
+            color: #ffffff;
+        }
+
+        .calc-key.op:hover {
+            background: #146c73;
+        }
+
+        .calc-key.clear {
+            background: #991b1b;
+            color: #ffffff;
+        }
+
+        .calc-key.clear:hover {
+            background: #b91c1c;
+        }
+
+        .calc-key.eq {
+            background: #059669;
+            color: #ffffff;
+        }
+
+        .calc-key.eq:hover {
+            background: #047857;
+        }
+
+        .calc-key.zero {
+            grid-column: span 2;
+        }
+
+        .msg-box {
+            padding: 12px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
             font-size: 0.9rem;
-            margin-top: 40px;
+            font-weight: 600;
+            display: none;
         }
 
-        .footer p {
-            margin-bottom: 10px;
+        .msg-error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
         }
 
-        /* Print Styles for A4 */
+        /* Per-Student Countdown Timer */
+        .countdown-box {
+            display: none;
+            max-width: 560px;
+            margin: 0 auto 24px;
+            background: #ffffff;
+            border: 1.5px solid #dc2626;
+            border-radius: 10px;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .countdown-box h3 {
+            color: #dc2626;
+            font-size: 1.15rem;
+            margin-bottom: 6px;
+        }
+
+        .countdown-grid {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 14px 0;
+            flex-wrap: wrap;
+        }
+
+        .cd-item {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 6px;
+            min-width: 70px;
+        }
+
+        .cd-num {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .cd-lbl {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        .loading-box {
+            display: none;
+            text-align: center;
+            padding: 35px;
+            font-weight: 600;
+            color: #0f5257;
+        }
+
+        /* =========================================================
+           EXACT IMAGE-MATCHED RESULT CARD (A4) + TOP-RIGHT BARCODE
+           ========================================================= */
+        .result-section {
+            display: none;
+        }
+
+        .card-scroll-area {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .doc-result-card {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 16mm 18mm;
+            box-sizing: border-box;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            color: #000000;
+            font-family: 'Times New Roman', Times, Georgia, serif;
+            position: relative;
+        }
+
+        .doc-top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 6px;
+            min-height: 52px;
+        }
+
+        .doc-barcode-wrap {
+            text-align: center;
+            padding: 2px 6px;
+            background: #ffffff;
+        }
+
+        .doc-barcode-wrap svg {
+            display: block;
+            width: 125px;
+            height: 36px;
+            margin: 0 auto;
+        }
+
+        .doc-barcode-reg {
+            font-family: Arial, sans-serif;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #111111;
+            letter-spacing: 0.6px;
+            margin-top: 1px;
+        }
+
+        .doc-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .doc-authority {
+            font-size: 21px;
+            font-weight: 700;
+            color: #0b5369;
+            margin-bottom: 6px;
+        }
+
+        .doc-subtitle {
+            font-size: 16.5px;
+            font-weight: 700;
+            color: #0b5369;
+        }
+
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 26px;
+            font-size: 14.5px;
+        }
+
+        .doc-table th,
+        .doc-table td {
+            border: 1px solid #555555;
+            padding: 8px 10px;
+        }
+
+        .doc-table .section-banner {
+            text-align: center;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 15px;
+            color: #0b5369;
+            background: #ffffff;
+            padding: 9px 10px;
+        }
+
+        .doc-table .field-label {
+            text-align: center;
+            font-weight: 700;
+            color: #0b5369;
+            width: 24%;
+            background: #ffffff;
+        }
+
+        .doc-table .field-value {
+            text-align: left;
+            font-weight: 500;
+            color: #000000;
+            width: 26%;
+            padding-left: 12px;
+        }
+
+        .marks-dist-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 34px;
+            font-size: 14.5px;
+        }
+
+        .marks-dist-table th,
+        .marks-dist-table td {
+            border: 1px solid #555555;
+            padding: 8px 10px;
+        }
+
+        .marks-dist-table .section-banner {
+            text-align: center;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 15px;
+            color: #0b5369;
+            padding: 9px 10px;
+        }
+
+        .marks-dist-table .col-head {
+            text-align: center;
+            font-weight: 700;
+            color: #0b5369;
+            font-size: 14.5px;
+        }
+
+        .marks-dist-table .cell-center {
+            text-align: center;
+            color: #000000;
+        }
+
+        .marks-dist-table .cell-left {
+            text-align: left;
+            padding-left: 12px;
+            color: #000000;
+        }
+
+        .doc-verify-note {
+            text-align: center;
+            font-style: italic;
+            font-size: 13.5px;
+            color: #0b5369;
+            margin-top: 24px;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 22px auto 40px;
+            flex-wrap: wrap;
+        }
+
+        .act-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .btn-print { background: #0f5257; }
+        .btn-jpg { background: #047857; }
+        .btn-pdf { background: #b91c1c; }
+        .btn-back { background: #475569; }
+
         @media print {
             body * {
                 visibility: hidden;
-                margin: 0;
-                padding: 0;
             }
-            
-            .result-container,
-            .result-container * {
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .card-scroll-area {
+                overflow: visible !important;
+            }
+            .result-section,
+            .doc-result-card,
+            .doc-result-card * {
                 visibility: visible;
             }
-            
-            .result-card-a4 {
-                position: absolute;
+            .doc-result-card {
+                position: fixed;
                 left: 0;
                 top: 0;
-                width: 210mm;
-                min-height: 297mm;
-                margin: 0;
-                padding: 20mm;
-                box-shadow: none;
-                border: none;
-                page-break-inside: avoid;
-                page-break-after: avoid;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                margin: 0 !important;
+                padding: 14mm 16mm !important;
+                box-shadow: none !important;
             }
-            
-            .print-btn,
-            .back-btn,
-            .form-container,
-            .main-header,
-            .footer,
-            .message,
-            .timer-container {
+            .card-actions,
+            .portal-header,
+            .search-card,
+            .countdown-box,
+            .loading-box,
+            .calc-modal-backdrop {
                 display: none !important;
             }
-            
-            /* Ensure A4 paper size */
             @page {
-                size: A4;
+                size: A4 portrait;
                 margin: 0;
-            }
-            
-            body {
-                background: white;
-            }
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            body {
-                padding: 15px;
-            }
-            
-            .main-header {
-                padding: 20px 15px;
-                margin-bottom: 25px;
-            }
-            
-            .header-title {
-                font-size: 1.8rem;
-            }
-            
-            .header-subtitle {
-                font-size: 1rem;
-            }
-            
-            .timer-container {
-                padding: 15px;
-            }
-            
-            .timer-unit {
-                min-width: 70px;
-                padding: 12px;
-            }
-            
-            .timer-value {
-                font-size: 2rem;
-            }
-            
-            .form-container {
-                padding: 25px;
-            }
-            
-            .form-title {
-                font-size: 1.5rem;
-            }
-            
-            .math-container {
-                padding: 20px;
-            }
-            
-            .math-problem {
-                font-size: 1.5rem;
-                padding: 15px;
-            }
-            
-            .math-input {
-                width: 100px;
-                padding: 12px;
-                font-size: 1.3rem;
-            }
-            
-            .input-field {
-                padding: 16px;
-            }
-            
-            /* For mobile, adjust A4 card */
-            .result-card-a4 {
-                width: 100%;
-                min-height: auto;
-                padding: 15px;
-            }
-            
-            .card-header h1 {
-                font-size: 22px;
-            }
-            
-            .card-header h3 {
-                font-size: 16px;
-            }
-            
-            .student-info,
-            .grade-sheet {
-                font-size: 12px;
-                width: 100%;
-            }
-            
-            .student-info th,
-            .student-info td,
-            .grade-sheet th,
-            .grade-sheet td {
-                padding: 8px;
-                font-size: 11px;
-            }
-            
-            .print-btn,
-            .submit-btn {
-                padding: 16px 25px;
-                font-size: 1rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .main-header {
-                padding: 15px 10px;
-            }
-            
-            .header-title {
-                font-size: 1.5rem;
-            }
-            
-            .logo-icon {
-                font-size: 2rem;
-            }
-            
-            .timer-unit {
-                min-width: 60px;
-                padding: 10px;
-            }
-            
-            .timer-value {
-                font-size: 1.8rem;
-            }
-            
-            .math-container {
-                padding: 15px;
-            }
-            
-            .math-problem {
-                font-size: 1.3rem;
-                padding: 12px;
-            }
-            
-            .math-input {
-                width: 90px;
-                padding: 10px;
-                font-size: 1.2rem;
-            }
-            
-            .form-container {
-                padding: 20px 15px;
-            }
-            
-            .result-card-a4 {
-                padding: 10px;
-            }
-            
-            .card-header h1 {
-                font-size: 18px;
-            }
-            
-            .card-header h3 {
-                font-size: 14px;
-            }
-            
-            .student-info,
-            .grade-sheet {
-                display: block;
-                overflow-x: auto;
-                font-size: 10px;
-            }
-            
-            .student-info-header,
-            .grade-sheet-header {
-                font-size: 16px;
             }
         }
     </style>
 </head>
 <body>
     <div class="app-container">
-        <!-- Main Header -->
-        <header class="main-header">
-            <div class="logo">
-                <i class="fas fa-university logo-icon"></i>
-                <div>
-                    <h1 class="header-title">M.R.H Online Registration Authority</h1>
-                    <p class="header-subtitle">Check Your Result</p>
-                </div>
-            </div>
+        <header class="portal-header">
+            <h1>M.R.H Online Registration Authority</h1>
+            <p>Students Result Verification Portal</p>
         </header>
 
-        <!-- Timer Container -->
-        <div class="timer-container" id="timerContainer">
-            <h2 class="timer-title">
-                <i class="fas fa-clock"></i>
-                Result Publishing Countdown
-            </h2>
-            <div class="timer-display">
-                <div class="timer-unit">
-                    <div class="timer-value" id="days">00</div>
-                    <div class="timer-label">Days</div>
-                </div>
-                <div class="timer-unit">
-                    <div class="timer-value" id="hours">00</div>
-                    <div class="timer-label">Hours</div>
-                </div>
-                <div class="timer-unit">
-                    <div class="timer-value" id="minutes">00</div>
-                    <div class="timer-label">Minutes</div>
-                </div>
-                <div class="timer-unit">
-                    <div class="timer-value" id="seconds">00</div>
-                    <div class="timer-label">Seconds</div>
-                </div>
+        <!-- Per-Student Countdown -->
+        <div class="countdown-box" id="countdownBox">
+            <h3>Result Not Published Yet</h3>
+            <p id="countdownStudentInfo" style="font-size: 0.9rem; color: #334155;"></p>
+            <div class="countdown-grid">
+                <div class="cd-item"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Days</div></div>
+                <div class="cd-item"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Hours</div></div>
+                <div class="cd-item"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">Minutes</div></div>
+                <div class="cd-item"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">Seconds</div></div>
             </div>
-            <p style="margin-top: 15px; opacity: 0.9;">Result will be published on <strong id="publishDate">DD/MM/YYYY</strong> at <strong id="publishTime">00:00:00</strong></p>
+            <p style="font-size: 0.85rem; color: #64748b;">Publish Time: <strong id="cdExactTime">--</strong></p>
         </div>
 
-        <!-- Check Form -->
-        <div class="form-container" id="checkForm">
-            <h2 class="form-title">Enter Your Details</h2>
-            
-            <div id="formMessage" class="message"></div>
-            
-            <div class="input-group">
-                <label class="input-label">Registration Number</label>
-                <input type="text" id="regNo" class="input-field" placeholder="Enter your registration number" required>
+        <!-- Search Form -->
+        <div class="search-card" id="searchCard">
+            <h2>Check Your Result</h2>
+            <div id="searchMsg" class="msg-box msg-error"></div>
+
+            <div class="form-group">
+                <label class="form-label" for="regNo">Registration Number *</label>
+                <input type="text" id="regNo" class="form-input" placeholder="Enter Registration Number">
             </div>
-            
-            <div class="input-group">
-                <label class="input-label">Roll Number</label>
-                <input type="text" id="rollNo" class="input-field" placeholder="Enter your roll number" required>
+
+            <div class="form-group">
+                <label class="form-label" for="rollNo">Roll Number *</label>
+                <input type="text" id="rollNo" class="form-input" placeholder="Enter Roll Number">
             </div>
-            
-            <div class="input-group">
-                <label class="input-label">Examination</label>
-                <select id="examination" class="input-field" required>
-                    <option value="">Select Examination Type</option>
+
+            <div class="form-group">
+                <label class="form-label" for="examination">Examination *</label>
+                <select id="examination" class="form-input">
+                    <option value="">Select Examination</option>
                     <option value="Final">Final</option>
                     <option value="5 Year">5 Year</option>
                 </select>
             </div>
-            
-            <!-- Solve Match Section -->
-            <div class="math-container" id="mathContainer">
-                <h3 class="math-title">
-                    <i class="fas fa-calculator"></i>
-                    Solve Match
-                </h3>
-                <div class="math-problem" id="mathProblem">5 + 8 = ?</div>
-                <div class="math-input-container">
-                    <input type="number" id="mathAnswer" class="math-input" placeholder="Answer" required>
-                    <div style="font-size: 1.5rem; color: #1a2980;">= ?</div>
-                </div>
-                <p class="math-hint">Solve the math problem to verify you're not a robot</p>
+
+            <div class="captcha-row">
+                <span class="captcha-q" id="captchaQ">4 + 7 = ?</span>
+                <input type="number" id="captchaAns" class="captcha-input" placeholder="Ans">
             </div>
-            
-            <button id="checkBtn" class="submit-btn">
-                <i class="fas fa-search"></i> Check Result
+
+            <button type="button" id="checkResultBtn" class="search-btn">Check Result</button>
+
+            <!-- Bottom-Right Corner Calculator SVG Icon -->
+            <button type="button" id="openCalcBtn" class="calc-corner-btn" title="Open Calculator" aria-label="Open Calculator">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2"/>
+                    <line x1="8" y1="6" x2="16" y2="6"/>
+                    <line x1="8" y1="10" x2="8" y2="10"/>
+                    <line x1="12" y1="10" x2="12" y2="10"/>
+                    <line x1="16" y1="10" x2="16" y2="10"/>
+                    <line x1="8" y1="14" x2="8" y2="14"/>
+                    <line x1="12" y1="14" x2="12" y2="14"/>
+                    <line x1="16" y1="14" x2="16" y2="14"/>
+                    <line x1="8" y1="18" x2="8" y2="18"/>
+                    <line x1="12" y1="18" x2="16" y2="18"/>
+                </svg>
             </button>
         </div>
 
-        <!-- Loading Spinner -->
-        <div class="loading" id="loadingSpinner">
-            <div class="spinner"></div>
-            <p>Fetching your result...</p>
-        </div>
+        <div class="loading-box" id="loadingBox">Fetching student result...</div>
 
-        <!-- Result Container -->
-        <div class="result-container" id="resultContainer">
-            <!-- A4 Result Card - Your Design -->
-            <div class="result-card-a4">
-                <!-- Header -->
-                <div class="card-header">
-                    <h1>M.R.H ONLINE Registration Authority</h1>
-                    <h3>Students Result Card</h3>
-                </div>
-
-                <!-- Student Info Heading -->
-                <div class="student-info-header">Student Info</div>
-
-                <!-- Student Info Table -->
-                <table class="student-info" id="studentInfoTable">
-                    <tr>
-                        <th>Name</th>
-                        <th>Registration No</th>
-                        <th>Roll No</th>
-                        <th>Examination</th>
-                    </tr>
-                    <tr>
-                        <td id="infoName">-</td>
-                        <td id="infoRegNo">-</td>
-                        <td id="infoRollNo">-</td>
-                        <td id="infoExamination">-</td>
-                    </tr>
-                    <tr>
-                        <th>Group</th>
-                        <th>Year</th>
-                        <th>Board</th>
-                        <th>Date of Birth</th>
-                    </tr>
-                    <tr>
-                        <td id="infoGroup">-</td>
-                        <td id="infoYear">-</td>
-                        <td id="infoBoard">-</td>
-                        <td id="infoDob">-</td>
-                    </tr>
-                    <tr>
-                        <th>Result Status</th>
-                        <th>GPA</th>
-                        <th>—</th>
-                        <th>—</th>
-                    </tr>
-                    <tr>
-                        <td id="infoStatus">-</td>
-                        <td id="infoGpa">-</td>
-                        <td>—</td>
-                        <td>—</td>
-                    </tr>
-                </table>
-
-                <!-- Grade Sheet -->
-                <div class="grade-sheet-header">Grade Sheet</div>
-                <table class="grade-sheet" id="gradeSheetTable">
-                    <thead>
-                        <tr>
-                            <th>Code</th>
-                            <th>Subject Name</th>
-                            <th>Grade</th>
-                            <th>Marks Obtained</th>
-                        </tr>
-                    </thead>
-                    <tbody id="gradeTableBody">
-                        <!-- Grades will be populated by JavaScript -->
-                    </tbody>
-                </table>
-
-                <!-- Footer Section -->
-                <div class="card-footer">
-                    <div class="official-stamp">
-                        OFFICIAL RESULT CARD
+        <!-- Result Card Section -->
+        <div class="result-section" id="resultSection">
+            <div class="card-scroll-area">
+                <div class="doc-result-card" id="docResultCard">
+                    <div class="doc-top-bar">
+                        <div class="doc-barcode-wrap">
+                            <svg id="studentBarcodeSvg"></svg>
+                            <div class="doc-barcode-reg" id="studentBarcodeText"></div>
+                        </div>
                     </div>
-                    <p class="footer-note">
-                        This is an official document issued by M.R.H Online Registration Authority.<br>
-                        Any alteration or forgery of this document is punishable by law.<br>
-                        Result verified and authenticated by the examination controller.
-                    </p>
-                    <p style="color: #666; font-size: 12px; margin-top: 20px;">
-                        Date of Issue: <span id="issueDate">-</span><br>
-                        Result ID: <span id="resultId">-</span>
-                    </p>
+
+                    <div class="doc-header">
+                        <div class="doc-authority">M.R.H Online Registration Authority</div>
+                        <div class="doc-subtitle">Students Result Card</div>
+                    </div>
+
+                    <table class="doc-table">
+                        <tr><th colspan="4" class="section-banner">Candidate Information</th></tr>
+                        <tr>
+                            <td class="field-label">Student Name</td><td class="field-value" id="resName"></td>
+                            <td class="field-label">Roll No</td><td class="field-value" id="resRollNo"></td>
+                        </tr>
+                        <tr>
+                            <td class="field-label">Registration No</td><td class="field-value" id="resRegNo"></td>
+                            <td class="field-label">Examination</td><td class="field-value" id="resExam"></td>
+                        </tr>
+                        <tr>
+                            <td class="field-label">Board</td><td class="field-value" id="resBoard"></td>
+                            <td class="field-label">Exam Year</td><td class="field-value" id="resYear"></td>
+                        </tr>
+                        <tr>
+                            <td class="field-label">Group</td><td class="field-value" id="resGroup"></td>
+                            <td class="field-label">Date of Birth</td><td class="field-value" id="resDob"></td>
+                        </tr>
+                        <tr>
+                            <td class="field-label">Result Status</td><td class="field-value" id="resStatus"></td>
+                            <td class="field-label">GPA</td><td class="field-value" id="resGpa"></td>
+                        </tr>
+                    </table>
+
+                    <table class="marks-dist-table">
+                        <thead>
+                            <tr><th colspan="4" class="section-banner">Subject-Wise Grade &amp; Marks Distribution</th></tr>
+                            <tr>
+                                <th class="col-head" style="width: 18%;">Subject Code</th>
+                                <th class="col-head" style="width: 44%;">Subject Name</th>
+                                <th class="col-head" style="width: 20%;">Marks</th>
+                                <th class="col-head" style="width: 18%;">Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resSubjectsBody"></tbody>
+                    </table>
+
+                    <div class="doc-verify-note">
+                        This is a verified result card from an M.R.H. Online Registration Authority.
+                    </div>
                 </div>
             </div>
-            
-            <!-- Print and Back Buttons -->
-            <div class="print-section">
-                <button id="printBtn" class="print-btn">
-                    <!-- Print SVG Icon -->
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path d="M19 8H5c-1.1 0-2 .9-2 2v6h4v4h10v-4h4v-6c0-1.1-.9-2-2-2zm-4 10H9v-4h6v4zm3-10V4H6v4h12z"/>
-                    </svg>
-                    Print Result Card
-                </button>
-                
-                <button id="backBtn" class="back-btn">
-                    <i class="fas fa-arrow-left"></i> Check Another Result
-                </button>
+
+            <div class="card-actions">
+                <button type="button" id="printBtn" class="act-btn btn-print">Print (A4)</button>
+                <button type="button" id="jpgBtn" class="act-btn btn-jpg">Download JPG</button>
+                <button type="button" id="pdfBtn" class="act-btn btn-pdf">Download PDF</button>
+                <button type="button" id="backBtn" class="act-btn btn-back">Check Another</button>
             </div>
         </div>
+    </div>
 
-    <!-- JavaScript -->
+    <!-- Calculator Popup Modal -->
+    <div class="calc-modal-backdrop" id="calcModal">
+        <div class="calc-popup" role="dialog" aria-modal="true" aria-label="Calculator">
+            <div class="calc-header">
+                <span class="calc-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/>
+                    </svg>
+                    Calculator
+                </span>
+                <button type="button" id="closeCalcBtn" class="calc-close-btn" title="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="calc-screen">
+                <div class="calc-expr" id="calcExpr"></div>
+                <div class="calc-output" id="calcOutput">0</div>
+            </div>
+
+            <div class="calc-keys">
+                <button type="button" class="calc-key clear" data-action="clear">C</button>
+                <button type="button" class="calc-key op" data-action="back">⌫</button>
+                <button type="button" class="calc-key op" data-val="%">%</button>
+                <button type="button" class="calc-key op" data-val="/">÷</button>
+
+                <button type="button" class="calc-key" data-val="7">7</button>
+                <button type="button" class="calc-key" data-val="8">8</button>
+                <button type="button" class="calc-key" data-val="9">9</button>
+                <button type="button" class="calc-key op" data-val="*">×</button>
+
+                <button type="button" class="calc-key" data-val="4">4</button>
+                <button type="button" class="calc-key" data-val="5">5</button>
+                <button type="button" class="calc-key" data-val="6">6</button>
+                <button type="button" class="calc-key op" data-val="-">−</button>
+
+                <button type="button" class="calc-key" data-val="1">1</button>
+                <button type="button" class="calc-key" data-val="2">2</button>
+                <button type="button" class="calc-key" data-val="3">3</button>
+                <button type="button" class="calc-key op" data-val="+">+</button>
+
+                <button type="button" class="calc-key zero" data-val="0">0</button>
+                <button type="button" class="calc-key" data-val=".">.</button>
+                <button type="button" class="calc-key eq" data-action="eq">=</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // DOM Elements
-            const checkForm = document.getElementById('checkForm');
-            const resultContainer = document.getElementById('resultContainer');
-            const checkBtn = document.getElementById('checkBtn');
-            const printBtn = document.getElementById('printBtn');
-            const backBtn = document.getElementById('backBtn');
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchCard = document.getElementById('searchCard');
+            const resultSection = document.getElementById('resultSection');
+            const loadingBox = document.getElementById('loadingBox');
+            const searchMsg = document.getElementById('searchMsg');
+            const checkResultBtn = document.getElementById('checkResultBtn');
+
             const regNoInput = document.getElementById('regNo');
             const rollNoInput = document.getElementById('rollNo');
-            const examinationSelect = document.getElementById('examination');
-            const formMessage = document.getElementById('formMessage');
-            const loadingSpinner = document.getElementById('loadingSpinner');
-            
-            // Student Info Elements
-            const studentInfoTable = {
-                name: document.getElementById('infoName'),
-                regNo: document.getElementById('infoRegNo'),
-                rollNo: document.getElementById('infoRollNo'),
-                examination: document.getElementById('infoExamination'),
-                group: document.getElementById('infoGroup'),
-                year: document.getElementById('infoYear'),
-                board: document.getElementById('infoBoard'),
-                dob: document.getElementById('infoDob'),
-                status: document.getElementById('infoStatus'),
-                gpa: document.getElementById('infoGpa')
-            };
-            
-            // Other Elements
-            const gradeTableBody = document.getElementById('gradeTableBody');
-            const issueDateElement = document.getElementById('issueDate');
-            const resultIdElement = document.getElementById('resultId');
-            
-            // Math Elements
-            const mathContainer = document.getElementById('mathContainer');
-            const mathProblemElement = document.getElementById('mathProblem');
-            const mathAnswerInput = document.getElementById('mathAnswer');
-            
-            // Timer Elements
-            const timerContainer = document.getElementById('timerContainer');
-            const daysElement = document.getElementById('days');
-            const hoursElement = document.getElementById('hours');
-            const minutesElement = document.getElementById('minutes');
-            const secondsElement = document.getElementById('seconds');
-            const publishDateElement = document.getElementById('publishDate');
-            const publishTimeElement = document.getElementById('publishTime');
+            const examSelect = document.getElementById('examination');
+            const captchaQ = document.getElementById('captchaQ');
+            const captchaAns = document.getElementById('captchaAns');
 
-            // ==============================
-            // SET YOUR RESULT PUBLISH TIME HERE
-            // Format: "YYYY-MM-DDTHH:MM:SS"
-            // Example: "2024-06-30T12:00:00"
-            // ==============================
-            const RESULT_PUBLISH_TIME = "2024-12-31T10:00:00";
-            // ==============================
+            const countdownBox = document.getElementById('countdownBox');
+            const countdownStudentInfo = document.getElementById('countdownStudentInfo');
+            const cdExactTime = document.getElementById('cdExactTime');
 
-            // Parse the publish time
-            const publishTime = new Date(RESULT_PUBLISH_TIME);
-            
-            // Format date for display
-            const formattedDate = publishTime.toLocaleDateString('en-GB', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            });
-            
-            const formattedTime = publishTime.toLocaleTimeString('en-GB', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false
-            });
-            
-            // Update display elements
-            publishDateElement.textContent = formattedDate;
-            publishTimeElement.textContent = formattedTime;
+            let expectedCaptcha = 0;
+            let timerId = null;
+            let activeResult = null;
 
-            // Math Problem Variables
-            let currentMathProblem = '';
-            let currentMathAnswer = 0;
-
-            // Grade color mapping
-            const gradeColors = {
-                'A+': '#00b09b',
-                'A': '#2196F3',
-                'A-': '#3a7bd5',
-                'B': '#FFA000',
-                'C': '#FF9800',
-                'D': '#F44336',
-                'F': '#8e44ad'
-            };
-
-            // Generate a random math problem
-            function generateMathProblem() {
-                const operators = ['+', '-', '×', '÷'];
-                const operator = operators[Math.floor(Math.random() * operators.length)];
-                
-                let num1, num2, problem, answer;
-                
-                switch(operator) {
-                    case '+':
-                        num1 = Math.floor(Math.random() * 20) + 1;
-                        num2 = Math.floor(Math.random() * 20) + 1;
-                        problem = `${num1} + ${num2}`;
-                        answer = num1 + num2;
-                        break;
-                        
-                    case '-':
-                        num1 = Math.floor(Math.random() * 30) + 10;
-                        num2 = Math.floor(Math.random() * 10) + 1;
-                        problem = `${num1} - ${num2}`;
-                        answer = num1 - num2;
-                        break;
-                        
-                    case '×':
-                        num1 = Math.floor(Math.random() * 10) + 1;
-                        num2 = Math.floor(Math.random() * 10) + 1;
-                        problem = `${num1} × ${num2}`;
-                        answer = num1 * num2;
-                        break;
-                        
-                    case '÷':
-                        num2 = Math.floor(Math.random() * 8) + 2;
-                        answer = Math.floor(Math.random() * 10) + 1;
-                        num1 = num2 * answer;
-                        problem = `${num1} ÷ ${num2}`;
-                        break;
-                }
-                
-                return { problem, answer };
+            function genCaptcha() {
+                const a = Math.floor(Math.random() * 12) + 2;
+                const b = Math.floor(Math.random() * 12) + 2;
+                expectedCaptcha = a + b;
+                captchaQ.textContent = `${a} + ${b} = ?`;
+                captchaAns.value = '';
             }
 
-            // Generate new math problem
-            function generateNewMathProblem() {
-                const math = generateMathProblem();
-                currentMathProblem = math.problem;
-                currentMathAnswer = math.answer;
-                mathProblemElement.textContent = `${math.problem} = ?`;
-                mathAnswerInput.value = '';
-                mathAnswerInput.focus();
+            genCaptcha();
+
+            function showError(msg) {
+                searchMsg.textContent = msg;
+                searchMsg.style.display = 'block';
+                setTimeout(() => { searchMsg.style.display = 'none'; }, 5000);
             }
 
-            // Timer function
-            function updateTimer() {
-                const now = new Date().getTime();
-                const timeRemaining = publishTime - now;
-
-                if (timeRemaining > 0) {
-                    // Calculate days, hours, minutes, seconds
-                    const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
-                    const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                    const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
-                    const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
-
-                    // Update timer display
-                    daysElement.textContent = days.toString().padStart(2, '0');
-                    hoursElement.textContent = hours.toString().padStart(2, '0');
-                    minutesElement.textContent = minutes.toString().padStart(2, '0');
-                    secondsElement.textContent = seconds.toString().padStart(2, '0');
-
-                    // Show timer container
-                    timerContainer.style.display = 'block';
-                    
-                    // Disable check button
-                    checkBtn.disabled = true;
-                    checkBtn.innerHTML = '<i class="fas fa-lock"></i> Result Not Published Yet';
-                    
-                } else {
-                    // Time's up - hide timer and enable button
-                    timerContainer.style.display = 'none';
-                    checkBtn.disabled = false;
-                    checkBtn.innerHTML = '<i class="fas fa-search"></i> Check Result';
-                }
-            }
-
-            // Initialize timer
-            updateTimer();
-            setInterval(updateTimer, 1000);
-
-            // Initialize math problem
-            generateNewMathProblem();
-
-            // Show message
-            function showMessage(element, message, type) {
-                element.textContent = message;
-                element.className = `message ${type}`;
-                element.style.display = 'block';
-                
-                setTimeout(() => {
-                    element.style.display = 'none';
-                }, 5000);
-            }
-
-            // Format date
-            function formatDate(dateString) {
-                const date = new Date(dateString);
-                return date.toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
+            function renderBarcode(regValue) {
+                const cleanReg = String(regValue || '').trim();
+                JsBarcode("#studentBarcodeSvg", cleanReg || "000000", {
+                    format: "CODE128",
+                    lineColor: "#000000",
+                    width: 1.5,
+                    height: 32,
+                    displayValue: false,
+                    margin: 1
                 });
+                document.getElementById('studentBarcodeText').textContent = cleanReg;
             }
 
-            // Get grade color
-            function getGradeColor(grade) {
-                return gradeColors[grade] || '#2196F3';
-            }
+            function renderCard(data) {
+                activeResult = data;
+                renderBarcode(data.regNo);
 
-            // Generate random result ID
-            function generateResultId() {
-                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-                let result = '';
-                for (let i = 0; i < 10; i++) {
-                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                document.getElementById('resName').textContent = data.name || '';
+                document.getElementById('resRollNo').textContent = data.rollNo || '';
+                document.getElementById('resRegNo').textContent = data.regNo || '';
+                document.getElementById('resExam').textContent = data.examination || '';
+                document.getElementById('resBoard').textContent = data.board || '';
+                document.getElementById('resYear').textContent = data.year || '';
+                document.getElementById('resGroup').textContent = data.group || '';
+                document.getElementById('resDob').textContent = data.dob || '';
+                document.getElementById('resStatus').textContent = data.result || '';
+                document.getElementById('resGpa').textContent = data.gpa || '';
+
+                const tbody = document.getElementById('resSubjectsBody');
+                tbody.innerHTML = '';
+                const subjects = Array.isArray(data.subjects) ? data.subjects : [];
+
+                subjects.forEach(sub => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="cell-center">${sub.code || ''}</td>
+                        <td class="cell-left">${sub.name || ''}</td>
+                        <td class="cell-center">${sub.receivedNumber || ''}</td>
+                        <td class="cell-center">${sub.grade || ''}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                for (let i = subjects.length; i < 5; i++) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="cell-center">&nbsp;</td>
+                        <td class="cell-left">&nbsp;</td>
+                        <td class="cell-center">&nbsp;</td>
+                        <td class="cell-center">&nbsp;</td>
+                    `;
+                    tbody.appendChild(tr);
                 }
-                return `MRH-${result}`;
+
+                loadingBox.style.display = 'none';
+                countdownBox.style.display = 'none';
+                searchCard.style.display = 'none';
+                resultSection.style.display = 'block';
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
 
-            // Check result function
-            checkBtn.addEventListener('click', async () => {
+            function startCountdown(publishMs, data) {
+                if (timerId) clearInterval(timerId);
+                countdownStudentInfo.textContent = `${data.name} (Roll: ${data.rollNo}, Reg: ${data.regNo})`;
+                cdExactTime.textContent = new Date(publishMs).toLocaleString('en-GB');
+                countdownBox.style.display = 'block';
+
+                function update() {
+                    const diff = publishMs - Date.now();
+                    if (diff <= 0) {
+                        clearInterval(timerId);
+                        renderCard(data);
+                        return;
+                    }
+                    document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+                    document.getElementById('cdHours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+                    document.getElementById('cdMins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                    document.getElementById('cdSecs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                }
+                update();
+                timerId = setInterval(update, 1000);
+            }
+
+            checkResultBtn.addEventListener('click', async () => {
                 const regNo = regNoInput.value.trim();
                 const rollNo = rollNoInput.value.trim();
-                const examination = examinationSelect.value;
-                const mathAnswer = parseInt(mathAnswerInput.value.trim());
+                const examination = examSelect.value;
+                const ans = parseInt(captchaAns.value.trim(), 10);
 
                 if (!regNo || !rollNo || !examination) {
-                    showMessage(formMessage, "Please enter Registration Number, Roll Number and select Examination type", "error");
+                    showError("Please enter Registration Number, Roll Number, and select Examination.");
+                    return;
+                }
+                if (isNaN(ans) || ans !== expectedCaptcha) {
+                    showError("Incorrect math answer. Please try again.");
+                    genCaptcha();
                     return;
                 }
 
-                // Check math answer
-                if (isNaN(mathAnswer) || mathAnswer !== currentMathAnswer) {
-                    showMessage(formMessage, "Incorrect math answer. Please solve the math problem correctly.", "error");
-                    generateNewMathProblem();
-                    mathAnswerInput.focus();
-                    return;
-                }
-
-                // Check if result time has arrived
-                const now = new Date().getTime();
-                if (now < publishTime) {
-                    showMessage(formMessage, `Result will be published on ${formattedDate} at ${formattedTime}. Please wait until then.`, "warning");
-                    return;
-                }
-
-                // Show loading
-                loadingSpinner.style.display = 'block';
-                checkForm.style.display = 'none';
+                if (timerId) clearInterval(timerId);
+                countdownBox.style.display = 'none';
+                searchCard.style.display = 'none';
+                loadingBox.style.display = 'block';
 
                 try {
-                    // Generate key for database lookup
-                    const resultKey = `${regNo}_${rollNo}`.replace(/[.#$\/\[\]]/g, '_');
-                    
-                    // Fetch data from Firebase
-                    const dbRef = window.firebase.ref(window.firebase.database, `results/${resultKey}`);
-                    const snapshot = await window.firebase.get(dbRef);
+                    const key = `${regNo}_${rollNo}`.replace(/[.#$\/\[\]]/g, '_');
+                    const snap = await window.firebase.get(window.firebase.ref(window.firebase.database, `results/${key}`));
 
-                    if (snapshot.exists()) {
-                        const resultData = snapshot.val();
-                        
-                        // Check if examination matches
-                        if (resultData.examination !== examination) {
-                            loadingSpinner.style.display = 'none';
-                            checkForm.style.display = 'block';
-                            showMessage(formMessage, "Result not found. Please check Examination type.", "error");
-                            generateNewMathProblem();
-                            return;
-                        }
-                        
-                        // Determine status
-                        const statusText = resultData.result === 'Passed' ? 'Passed' : 'Failed';
-                        const statusColor = resultData.result === 'Passed' ? '#00b09b' : '#ff416c';
-                        
-                        // Get group info
-                        const group = resultData.group || 'Humanities';
-                        
-                        // Update student information table
-                        studentInfoTable.name.textContent = resultData.name;
-                        studentInfoTable.regNo.textContent = resultData.regNo;
-                        studentInfoTable.rollNo.textContent = resultData.rollNo;
-                        studentInfoTable.examination.textContent = resultData.examination;
-                        studentInfoTable.group.textContent = group;
-                        studentInfoTable.year.textContent = resultData.year;
-                        studentInfoTable.board.textContent = resultData.board;
-                        studentInfoTable.dob.textContent = formatDate(resultData.dob);
-                        studentInfoTable.status.textContent = statusText;
-                        studentInfoTable.status.style.color = statusColor;
-                        studentInfoTable.status.style.fontWeight = 'bold';
-                        studentInfoTable.gpa.textContent = resultData.gpa;
-                        
-                        // Populate grade sheet table
-                        gradeTableBody.innerHTML = '';
-                        resultData.subjects.forEach((subject, index) => {
-                            const row = document.createElement('tr');
-                            const gradeColor = getGradeColor(subject.grade);
-                            row.innerHTML = `
-                                <td>${subject.code}</td>
-                                <td>${subject.name}</td>
-                                <td style="color: ${gradeColor}; font-weight: bold;">${subject.grade}</td>
-                                <td><strong>${subject.receivedNumber}</strong>/100</td>
-                            `;
-                            gradeTableBody.appendChild(row);
-                        });
-
-                        // Update issue date and result ID
-                        issueDateElement.textContent = new Date().toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                        });
-                        resultIdElement.textContent = generateResultId();
-
-                        // Show result container
-                        loadingSpinner.style.display = 'none';
-                        resultContainer.style.display = 'block';
-                        
-                        // Smooth scroll to result
-                        setTimeout(() => {
-                            resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }, 300);
-
-                    } else {
-                        // Result not found
-                        loadingSpinner.style.display = 'none';
-                        checkForm.style.display = 'block';
-                        showMessage(formMessage, "Result not found. Please check your Registration and Roll numbers.", "error");
-                        generateNewMathProblem();
+                    if (!snap.exists()) {
+                        loadingBox.style.display = 'none';
+                        searchCard.style.display = 'block';
+                        showError("Result not found. Please verify Registration and Roll numbers.");
+                        genCaptcha();
+                        return;
                     }
 
-                } catch (error) {
-                    console.error("Error fetching result:", error);
-                    loadingSpinner.style.display = 'none';
-                    checkForm.style.display = 'block';
-                    showMessage(formMessage, "An error occurred. Please try again later.", "error");
-                    generateNewMathProblem();
+                    const data = snap.val();
+                    if (data.examination !== examination) {
+                        loadingBox.style.display = 'none';
+                        searchCard.style.display = 'block';
+                        showError(`No result found under "${examination}" examination.`);
+                        genCaptcha();
+                        return;
+                    }
+
+                    if (data.publishTime) {
+                        const pubMs = new Date(data.publishTime).getTime();
+                        if (!isNaN(pubMs) && Date.now() < pubMs) {
+                            loadingBox.style.display = 'none';
+                            searchCard.style.display = 'block';
+                            startCountdown(pubMs, data);
+                            return;
+                        }
+                    }
+
+                    renderCard(data);
+                } catch (err) {
+                    loadingBox.style.display = 'none';
+                    searchCard.style.display = 'block';
+                    showError(`Error fetching result: ${err.message}`);
+                    genCaptcha();
                 }
             });
 
-            // Print result function
-            printBtn.addEventListener('click', () => {
-                window.print();
+            document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+            document.getElementById('jpgBtn').addEventListener('click', async () => {
+                const cardEl = document.getElementById('docResultCard');
+                const canvas = await html2canvas(cardEl, { scale: 2.5, useCORS: true, backgroundColor: '#ffffff' });
+                const link = document.createElement('a');
+                link.download = `Result_${activeResult ? activeResult.regNo : 'Card'}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 0.95);
+                link.click();
             });
 
-            // Back button function
-            backBtn.addEventListener('click', () => {
-                resultContainer.style.display = 'none';
-                checkForm.style.display = 'block';
-                
-                // Clear inputs and generate new math problem
+            document.getElementById('pdfBtn').addEventListener('click', () => {
+                const cardEl = document.getElementById('docResultCard');
+                const fileName = `Result_${activeResult ? activeResult.regNo : 'Card'}.pdf`;
+                html2pdf().set({
+                    margin: 0,
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                }).from(cardEl).save();
+            });
+
+            document.getElementById('backBtn').addEventListener('click', () => {
+                resultSection.style.display = 'none';
+                searchCard.style.display = 'block';
                 regNoInput.value = '';
                 rollNoInput.value = '';
-                examinationSelect.value = '';
-                generateNewMathProblem();
-                
-                // Scroll to form
-                checkForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                examSelect.value = '';
+                genCaptcha();
             });
 
-            // Enter key support
-            regNoInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    rollNoInput.focus();
+            // =========================================================
+            // CALCULATOR POPUP LOGIC
+            // =========================================================
+            const calcModal = document.getElementById('calcModal');
+            const openCalcBtn = document.getElementById('openCalcBtn');
+            const closeCalcBtn = document.getElementById('closeCalcBtn');
+            const calcExpr = document.getElementById('calcExpr');
+            const calcOutput = document.getElementById('calcOutput');
+
+            let expr = '';
+
+            function refreshCalcScreen() {
+                calcExpr.textContent = expr;
+                calcOutput.textContent = expr || '0';
+            }
+
+            function safeCalculate(raw) {
+                const sanitized = raw.replace(/[^0-9+\-*/.%]/g, '');
+                if (!sanitized) return '0';
+                const withPercent = sanitized.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+                if (/[^0-9+\-*/().\s]/.test(withPercent)) return 'Error';
+                const result = Function(`"use strict"; return (${withPercent})`)();
+                if (!isFinite(result) || isNaN(result)) return 'Error';
+                return String(Math.round(result * 1e10) / 1e10);
+            }
+
+            openCalcBtn.addEventListener('click', () => {
+                calcModal.classList.add('open');
+            });
+
+            closeCalcBtn.addEventListener('click', () => {
+                calcModal.classList.remove('open');
+            });
+
+            calcModal.addEventListener('click', (e) => {
+                if (e.target === calcModal) {
+                    calcModal.classList.remove('open');
                 }
             });
 
-            rollNoInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    examinationSelect.focus();
-                }
+            document.querySelectorAll('.calc-key').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.dataset.action;
+                    const val = btn.dataset.val;
+
+                    if (action === 'clear') {
+                        expr = '';
+                        refreshCalcScreen();
+                    } else if (action === 'back') {
+                        expr = expr.slice(0, -1);
+                        refreshCalcScreen();
+                    } else if (action === 'eq') {
+                        const ans = safeCalculate(expr);
+                        calcExpr.textContent = expr ? `${expr} =` : '';
+                        calcOutput.textContent = ans;
+                        expr = ans === 'Error' ? '' : ans;
+                    } else if (val) {
+                        expr += val;
+                        refreshCalcScreen();
+                    }
+                });
             });
 
-            examinationSelect.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    mathAnswerInput.focus();
+            document.addEventListener('keydown', (e) => {
+                if (!calcModal.classList.contains('open')) return;
+                if (e.key === 'Escape') {
+                    calcModal.classList.remove('open');
+                } else if (/^[0-9+\-*/.%]$/.test(e.key)) {
+                    expr += e.key;
+                    refreshCalcScreen();
+                } else if (e.key === 'Backspace') {
+                    expr = expr.slice(0, -1);
+                    refreshCalcScreen();
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const ans = safeCalculate(expr);
+                    calcExpr.textContent = expr ? `${expr} =` : '';
+                    calcOutput.textContent = ans;
+                    expr = ans === 'Error' ? '' : ans;
                 }
             });
-
-            mathAnswerInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    checkBtn.click();
-                }
-            });
-
-            // Focus first input
-            regNoInput.focus();
         });
     </script>
 </body>
